@@ -1,0 +1,233 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/window_display/PotSlot.gd" id="1_potslot"]
+
+[node name="PotSlot" type="Panel"]
+custom_minimum_size = Vector2(210, 320)
+offset_right = 210.0
+offset_bottom = 320.0
+script = ExtResource("1_potslot")
+
+[node name="VBox" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 8.0
+offset_right = -10.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="SlotTitleLabel" type="Label" parent="VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.88, 0.8, 1)
+theme_override_font_sizes/font_size = 13
+text = "Slot #1"
+horizontal_alignment = 1
+
+[node name="VisualStage" type="Control" parent="VBox"]
+custom_minimum_size = Vector2(0, 195)
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="EmptyPotHint" type="Label" parent="VBox/VisualStage"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -80.0
+offset_top = -30.0
+offset_right = 80.0
+offset_bottom = 30.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.78, 0.75, 0.68, 0.85)
+theme_override_font_sizes/font_size = 12
+text = "Slot Kosong
+(Drag Pot ke sini)"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PlantArea" type="Control" parent="VBox/VisualStage"]
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -65.0
+offset_top = -180.0
+offset_right = 65.0
+offset_bottom = -78.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="PlantBody" type="ColorRect" parent="VBox/VisualStage/PlantArea"]
+custom_minimum_size = Vector2(44, 52)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -22.0
+offset_top = -52.0
+offset_right = 22.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.45, 0.72, 0.42, 1)
+
+[node name="PlantBloomCrown" type="ColorRect" parent="VBox/VisualStage/PlantArea"]
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -36.0
+offset_top = 4.0
+offset_right = 36.0
+offset_bottom = 42.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(0.92, 0.68, 0.84, 1)
+
+[node name="PlantStageLabel" type="Label" parent="VBox/VisualStage/PlantArea"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.12, 0.16, 0.12, 1)
+theme_override_colors/font_outline_color = Color(1, 1, 1, 0.85)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 11
+text = "Lavender
+(Bibit)"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PotArea" type="Control" parent="VBox/VisualStage"]
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -65.0
+offset_top = -78.0
+offset_right = 65.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="PotRim" type="ColorRect" parent="VBox/VisualStage/PotArea"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -62.0
+offset_right = 62.0
+offset_bottom = 16.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(0.84, 0.52, 0.39, 1)
+
+[node name="PotBody" type="ColorRect" parent="VBox/VisualStage/PotArea"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -52.0
+offset_top = -56.0
+offset_right = 52.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.78, 0.45, 0.33, 1)
+
+[node name="PotLabel" type="Label" parent="VBox/VisualStage/PotArea"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 14.0
+offset_right = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.18, 0.14, 0.12, 1)
+theme_override_colors/font_outline_color = Color(1, 1, 1, 0.75)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 10
+text = "Pot Terakota Klasik"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="DewdropAnchor" type="Control" parent="VBox/VisualStage"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -23.0
+offset_top = 12.0
+offset_right = 23.0
+offset_bottom = 58.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="PetalAnchor" type="Control" parent="VBox/VisualStage"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -23.0
+offset_top = -45.0
+offset_right = 23.0
+offset_bottom = -5.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="InfoBox" type="VBoxContainer" parent="VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="SpeciesNameLabel" type="Label" parent="VBox/InfoBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Belum Ada Pot"
+horizontal_alignment = 1
+
+[node name="RequirementLabel" type="Label" parent="VBox/InfoBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.9, 0.82, 1)
+theme_override_font_sizes/font_size = 11
+text = "-"
+horizontal_alignment = 1
+
+[node name="RemovePotButton" type="Button" parent="VBox/InfoBox"]
+visible = false
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 11
+text = "Simpan Pot"

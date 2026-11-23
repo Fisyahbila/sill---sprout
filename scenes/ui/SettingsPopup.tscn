@@ -1,0 +1,244 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/SettingsPopup.gd" id="1_settings"]
+
+[node name="SettingsPopup" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_settings")
+
+[node name="Dimmer" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.5)
+
+[node name="Panel" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -290.0
+offset_top = -210.0
+offset_right = 290.0
+offset_bottom = 210.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 18.0
+offset_right = -24.0
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="TitleLabel" type="Label" parent="Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Pengaturan Permainan"
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="Panel/Margin/VBox"]
+layout_mode = 2
+
+[node name="AudioSection" type="VBoxContainer" parent="Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SectionTitle" type="Label" parent="Panel/Margin/VBox/AudioSection"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.88, 0.78, 1)
+theme_override_font_sizes/font_size = 15
+text = "Pengaturan Audio"
+
+[node name="BGMRow" type="HBoxContainer" parent="Panel/Margin/VBox/AudioSection"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="BGMLabel" type="Label" parent="Panel/Margin/VBox/AudioSection/BGMRow"]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+text = "Volume BGM"
+
+[node name="BGMSlider" type="HSlider" parent="Panel/Margin/VBox/AudioSection/BGMRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+focus_mode = 0
+max_value = 100.0
+value = 80.0
+
+[node name="BGMPercentLabel" type="Label" parent="Panel/Margin/VBox/AudioSection/BGMRow"]
+custom_minimum_size = Vector2(46, 0)
+layout_mode = 2
+text = "80%"
+horizontal_alignment = 2
+
+[node name="BGMMuteCheck" type="CheckButton" parent="Panel/Margin/VBox/AudioSection/BGMRow"]
+layout_mode = 2
+focus_mode = 0
+text = "Mute"
+
+[node name="SFXRow" type="HBoxContainer" parent="Panel/Margin/VBox/AudioSection"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SFXLabel" type="Label" parent="Panel/Margin/VBox/AudioSection/SFXRow"]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+text = "Volume SFX"
+
+[node name="SFXSlider" type="HSlider" parent="Panel/Margin/VBox/AudioSection/SFXRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+focus_mode = 0
+max_value = 100.0
+value = 80.0
+
+[node name="SFXPercentLabel" type="Label" parent="Panel/Margin/VBox/AudioSection/SFXRow"]
+custom_minimum_size = Vector2(46, 0)
+layout_mode = 2
+text = "80%"
+horizontal_alignment = 2
+
+[node name="SFXMuteCheck" type="CheckButton" parent="Panel/Margin/VBox/AudioSection/SFXRow"]
+layout_mode = 2
+focus_mode = 0
+text = "Mute"
+
+[node name="HSeparator2" type="HSeparator" parent="Panel/Margin/VBox"]
+layout_mode = 2
+
+[node name="ResetSection" type="VBoxContainer" parent="Panel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="SectionTitle" type="Label" parent="Panel/Margin/VBox/ResetSection"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.76, 0.72, 1)
+theme_override_font_sizes/font_size = 15
+text = "Data & Progres Permainan"
+
+[node name="ResetButton" type="Button" parent="Panel/Margin/VBox/ResetSection"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+focus_mode = 0
+text = "Reset Keseluruhan Progres..."
+
+[node name="StatusLabel" type="Label" parent="Panel/Margin/VBox/ResetSection"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.82, 0.78, 1)
+theme_override_font_sizes/font_size = 11
+text = "File simpanan otomatis: user://sill_and_sprout_save.json"
+autowrap_mode = 2
+
+[node name="FooterBox" type="HBoxContainer" parent="Panel/Margin/VBox"]
+layout_mode = 2
+alignment = 1
+
+[node name="CloseButton" type="Button" parent="Panel/Margin/VBox/FooterBox"]
+custom_minimum_size = Vector2(140, 36)
+layout_mode = 2
+focus_mode = 0
+text = "Tutup"
+
+[node name="ConfirmOverlay" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="OverlayBg" type="ColorRect" parent="ConfirmOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.65)
+
+[node name="ConfirmPanel" type="Panel" parent="ConfirmOverlay"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -220.0
+offset_top = -115.0
+offset_right = 220.0
+offset_bottom = 115.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="ConfirmOverlay/ConfirmPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 18.0
+offset_right = -20.0
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="ConfirmOverlay/ConfirmPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="ConfirmTitle" type="Label" parent="ConfirmOverlay/ConfirmPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.78, 0.74, 1)
+theme_override_font_sizes/font_size = 18
+text = "Konfirmasi Reset Progres"
+horizontal_alignment = 1
+
+[node name="ConfirmDesc" type="Label" parent="ConfirmOverlay/ConfirmPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Apakah Anda yakin ingin menghapus seluruh tanaman, pot, katalog, dan papan 2048 kembali ke awal?"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="ButtonsBox" type="HBoxContainer" parent="ConfirmOverlay/ConfirmPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="ConfirmYesButton" type="Button" parent="ConfirmOverlay/ConfirmPanel/Margin/VBox/ButtonsBox"]
+custom_minimum_size = Vector2(140, 36)
+layout_mode = 2
+focus_mode = 0
+text = "Ya, Reset Semua"
+
+[node name="ConfirmNoButton" type="Button" parent="ConfirmOverlay/ConfirmPanel/Margin/VBox/ButtonsBox"]
+custom_minimum_size = Vector2(120, 36)
+layout_mode = 2
+focus_mode = 0
+text = "Batal"

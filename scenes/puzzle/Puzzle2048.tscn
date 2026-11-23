@@ -1,0 +1,240 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/puzzle/Puzzle2048.gd" id="1_puzzle"]
+
+[node name="Puzzle2048" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_puzzle")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.95, 0.92, 0.85, 1)
+
+[node name="MainLayout" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = 80.0
+offset_right = -40.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 36
+alignment = 1
+
+[node name="LeftColumn" type="VBoxContainer" parent="MainLayout"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="ModePanel" type="Panel" parent="MainLayout/LeftColumn"]
+custom_minimum_size = Vector2(0, 175)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="MainLayout/LeftColumn/ModePanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 12.0
+offset_right = -16.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 8
+
+[node name="TitleLabel" type="Label" parent="MainLayout/LeftColumn/ModePanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Pilih Mode Papan (5x5)"
+
+[node name="ModeAButton" type="Button" parent="MainLayout/LeftColumn/ModePanel/VBox"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+focus_mode = 0
+text = "Mode A: Meja Pembibitan (2 -> 64)"
+
+[node name="ModeBButton" type="Button" parent="MainLayout/LeftColumn/ModePanel/VBox"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+focus_mode = 0
+text = "Mode B: Siklus Cuaca (Air & Surya 2 -> 32)"
+
+[node name="ModeDescLabel" type="Label" parent="MainLayout/LeftColumn/ModePanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.84, 0.78, 1)
+theme_override_font_sizes/font_size = 12
+text = "Aktif: Mode A — Meja Pembibitan"
+autowrap_mode = 2
+
+[node name="InventoryPanel" type="Panel" parent="MainLayout/LeftColumn"]
+custom_minimum_size = Vector2(0, 210)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="MainLayout/LeftColumn/InventoryPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 12.0
+offset_right = -16.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 6
+
+[node name="TitleLabel" type="Label" parent="MainLayout/LeftColumn/InventoryPanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Hasil Panen & Stok"
+
+[node name="SeedlingsLabel" type="Label" parent="MainLayout/LeftColumn/InventoryPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.92, 0.72, 1)
+text = "Tanaman Siap Pindah: 0"
+
+[node name="RainLabel" type="Label" parent="MainLayout/LeftColumn/InventoryPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.84, 0.98, 1)
+text = "Awan Hujan (Air): 0"
+
+[node name="SunLabel" type="Label" parent="MainLayout/LeftColumn/InventoryPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.86, 0.58, 1)
+text = "Matahari Penuh (Surya): 0"
+
+[node name="DewdropsLabel" type="Label" parent="MainLayout/LeftColumn/InventoryPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.94, 0.96, 1)
+text = "Embun Pagi (Dewdrop): 0"
+
+[node name="HarvestFeedbackLabel" type="Label" parent="MainLayout/LeftColumn/InventoryPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.9, 0.68, 1)
+theme_override_font_sizes/font_size = 12
+text = "Gunakan tombol W / A / S / D untuk menggeser tile."
+autowrap_mode = 2
+
+[node name="BoosterPanel" type="Panel" parent="MainLayout/LeftColumn"]
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="MainLayout/LeftColumn/BoosterPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 12.0
+offset_right = -16.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 8
+
+[node name="TitleLabel" type="Label" parent="MainLayout/LeftColumn/BoosterPanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Booster Papan"
+
+[node name="DewdropButton" type="Button" parent="MainLayout/LeftColumn/BoosterPanel/VBox"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+focus_mode = 0
+text = "Gunakan Dewdrop (-1) [Sapu 3x3 Tengah]"
+
+[node name="HintLabel" type="Label" parent="MainLayout/LeftColumn/BoosterPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.82, 0.78, 1)
+theme_override_font_sizes/font_size = 11
+text = "Dewdrop dipanen dari Embun Pagi di Ambang Jendela (Window 2)."
+autowrap_mode = 2
+
+[node name="CenterColumn" type="CenterContainer" parent="MainLayout"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="BoardFrame" type="Panel" parent="MainLayout/CenterColumn"]
+custom_minimum_size = Vector2(508, 508)
+layout_mode = 2
+
+[node name="BoardBg" type="ColorRect" parent="MainLayout/CenterColumn/BoardFrame"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.58, 0.49, 0.4, 1)
+
+[node name="GridBgLayer" type="Control" parent="MainLayout/CenterColumn/BoardFrame"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TilesLayer" type="Control" parent="MainLayout/CenterColumn/BoardFrame"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="StuckOverlay" type="Control" parent="MainLayout/CenterColumn/BoardFrame"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="OverlayBg" type="ColorRect" parent="MainLayout/CenterColumn/BoardFrame/StuckOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.16, 0.14, 0.12, 0.82)
+
+[node name="MessageLabel" type="Label" parent="MainLayout/CenterColumn/BoardFrame/StuckOverlay"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -210.0
+offset_top = -45.0
+offset_right = 210.0
+offset_bottom = 45.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.96, 0.94, 0.88, 1)
+theme_override_font_sizes/font_size = 20
+text = "Papan penuh — tunggu Embun Pagi di jendela"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2

@@ -1,0 +1,314 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/window_display/WindowDisplay.gd" id="1_window"]
+[ext_resource type="PackedScene" path="res://scenes/window_display/PotSlot.tscn" id="2_potslot"]
+
+[node name="WindowDisplay" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_window")
+
+[node name="EnvironmentLayer" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="SkyRect" type="ColorRect" parent="EnvironmentLayer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.76, 0.87, 0.92, 1)
+
+[node name="CelestialBody" type="ColorRect" parent="EnvironmentLayer"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -220.0
+offset_top = 122.0
+offset_right = -110.0
+offset_bottom = 192.0
+grow_horizontal = 0
+mouse_filter = 2
+color = Color(0.98, 0.88, 0.48, 1)
+
+[node name="CelestialLabel" type="Label" parent="EnvironmentLayer/CelestialBody"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.24, 0.2, 0.14, 1)
+theme_override_font_sizes/font_size = 11
+text = "MATAHARI PAGI"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="WindowFrame" type="Control" parent="EnvironmentLayer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 36.0
+offset_top = 106.0
+offset_right = -36.0
+offset_bottom = -165.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="GlassTintRect" type="ColorRect" parent="EnvironmentLayer/WindowFrame"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.96, 0.94, 0.86, 0.18)
+
+[node name="MullionVertical" type="ColorRect" parent="EnvironmentLayer/WindowFrame"]
+layout_mode = 1
+anchors_preset = 13
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -6.0
+offset_right = 6.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.48, 0.38, 0.3, 0.55)
+
+[node name="MullionHorizontal" type="ColorRect" parent="EnvironmentLayer/WindowFrame"]
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -90.0
+offset_bottom = -78.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.48, 0.38, 0.3, 0.55)
+
+[node name="FrameBorder" type="ReferenceRect" parent="EnvironmentLayer/WindowFrame"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+border_color = Color(0.42, 0.33, 0.25, 0.9)
+border_width = 8.0
+editor_only = false
+
+[node name="GlassDewdropHint" type="Label" parent="EnvironmentLayer/WindowFrame"]
+layout_mode = 1
+anchors_preset = 0
+offset_left = 24.0
+offset_top = 18.0
+offset_right = 210.0
+offset_bottom = 42.0
+theme_override_colors/font_color = Color(0.18, 0.26, 0.32, 0.85)
+theme_override_colors/font_outline_color = Color(1, 1, 1, 0.7)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 11
+text = "Titik Embun Kaca (Anti Soft-Lock):"
+
+[node name="GlassDewdropAnchor" type="Control" parent="EnvironmentLayer/WindowFrame"]
+layout_mode = 1
+anchors_preset = 0
+offset_left = 86.0
+offset_top = 46.0
+offset_right = 136.0
+offset_bottom = 96.0
+mouse_filter = 2
+
+[node name="SillLedge" type="ColorRect" parent="EnvironmentLayer"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -182.0
+offset_right = -20.0
+offset_bottom = -152.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.56, 0.44, 0.34, 1)
+
+[node name="WindowHeaderBar" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 36.0
+offset_top = 68.0
+offset_right = -36.0
+offset_bottom = 102.0
+grow_horizontal = 2
+
+[node name="HBox" type="HBoxContainer" parent="WindowHeaderBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_right = -16.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 32
+alignment = 1
+
+[node name="PhaseStatusLabel" type="Label" parent="WindowHeaderBar/HBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.92, 0.84, 1)
+theme_override_font_sizes/font_size = 13
+text = "Suasana Jendela: Pagi Cerah"
+
+[node name="DewdropCountLabel" type="Label" parent="WindowHeaderBar/HBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 13
+text = "Embun Pagi (Dewdrop): 0"
+
+[node name="PetalCountLabel" type="Label" parent="WindowHeaderBar/HBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.78, 0.86, 1)
+theme_override_font_sizes/font_size = 13
+text = "Kelopak Jatuh: 0"
+
+[node name="HintLabel" type="Label" parent="WindowHeaderBar/HBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.88, 0.8, 1)
+theme_override_font_sizes/font_size = 12
+text = "Drag Pot -> Bibit -> Air & Surya ke 5 slot di bawah!"
+
+[node name="SillArea" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 36.0
+offset_top = 220.0
+offset_right = -36.0
+offset_bottom = -170.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="SlotsContainer" type="HBoxContainer" parent="SillArea"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="PotSlot1" parent="SillArea/SlotsContainer" instance=ExtResource("2_potslot")]
+layout_mode = 2
+slot_index = 0
+
+[node name="PotSlot2" parent="SillArea/SlotsContainer" instance=ExtResource("2_potslot")]
+layout_mode = 2
+slot_index = 1
+
+[node name="PotSlot3" parent="SillArea/SlotsContainer" instance=ExtResource("2_potslot")]
+layout_mode = 2
+slot_index = 2
+
+[node name="PotSlot4" parent="SillArea/SlotsContainer" instance=ExtResource("2_potslot")]
+layout_mode = 2
+slot_index = 3
+
+[node name="PotSlot5" parent="SillArea/SlotsContainer" instance=ExtResource("2_potslot")]
+layout_mode = 2
+slot_index = 4
+
+[node name="BottomTray" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -148.0
+offset_right = -20.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="TrayMargin" type="MarginContainer" parent="BottomTray"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 8.0
+offset_right = -14.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TrayHBox" type="HBoxContainer" parent="BottomTray/TrayMargin"]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="PotsSection" type="VBoxContainer" parent="BottomTray/TrayMargin/TrayHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="SectionTitle" type="Label" parent="BottomTray/TrayMargin/TrayHBox/PotsSection"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.86, 0.78, 1)
+theme_override_font_sizes/font_size = 12
+text = "Inventori Pot (Drag ke Slot Kosong)"
+horizontal_alignment = 1
+
+[node name="PotsTokenBox" type="HBoxContainer" parent="BottomTray/TrayMargin/TrayHBox/PotsSection"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="VSeparator" type="VSeparator" parent="BottomTray/TrayMargin/TrayHBox"]
+layout_mode = 2
+
+[node name="CareSection" type="VBoxContainer" parent="BottomTray/TrayMargin/TrayHBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="SectionTitle" type="Label" parent="BottomTray/TrayMargin/TrayHBox/CareSection"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.94, 0.84, 1)
+theme_override_font_sizes/font_size = 12
+text = "Bibit & Perawatan (Drag ke Pot / Tanaman)"
+horizontal_alignment = 1
+
+[node name="CareTokenBox" type="HBoxContainer" parent="BottomTray/TrayMargin/TrayHBox/CareSection"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+alignment = 1

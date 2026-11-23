@@ -1,0 +1,139 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scenes/main/Main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/window_display/WindowDisplay.tscn" id="2_window"]
+[ext_resource type="PackedScene" path="res://scenes/puzzle/Puzzle2048.tscn" id="3_puzzle"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ShopPopup.tscn" id="4_shop"]
+[ext_resource type="PackedScene" path="res://scenes/ui/CatalogPopup.tscn" id="5_catalog"]
+[ext_resource type="PackedScene" path="res://scenes/ui/SettingsPopup.tscn" id="6_settings"]
+[ext_resource type="PackedScene" path="res://scenes/ui/MilestonePopup.tscn" id="7_milestone"]
+
+[node name="Main" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_main")
+
+[node name="ScreenContainer" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="WindowDisplay" parent="ScreenContainer" instance=ExtResource("2_window")]
+visible = false
+layout_mode = 1
+
+[node name="Puzzle2048" parent="ScreenContainer" instance=ExtResource("3_puzzle")]
+layout_mode = 1
+
+[node name="TopHUD" type="CanvasLayer" parent="."]
+
+[node name="HUDRoot" type="Control" parent="TopHUD"]
+layout_mode = 3
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 64.0
+grow_horizontal = 2
+
+[node name="TopBarBg" type="ColorRect" parent="TopHUD/HUDRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.24, 0.21, 0.18, 0.85)
+
+[node name="SwitchScreenButton" type="Button" parent="TopHUD/HUDRoot"]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 16.0
+offset_top = -18.0
+offset_right = 276.0
+offset_bottom = 18.0
+grow_vertical = 2
+focus_mode = 0
+text = "Ke Ambang Jendela (Window 2)"
+
+[node name="CycleIndicator" type="HBoxContainer" parent="TopHUD/HUDRoot"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -130.0
+offset_top = -16.0
+offset_right = 130.0
+offset_bottom = 16.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="CyclePhaseLabel" type="Label" parent="TopHUD/HUDRoot/CycleIndicator"]
+custom_minimum_size = Vector2(70, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.94, 0.88, 1)
+text = "Pagi"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="CycleProgressBar" type="ProgressBar" parent="TopHUD/HUDRoot/CycleIndicator"]
+custom_minimum_size = Vector2(160, 20)
+layout_mode = 2
+size_flags_vertical = 4
+show_percentage = false
+
+[node name="UtilityButtons" type="HBoxContainer" parent="TopHUD/HUDRoot"]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -316.0
+offset_top = -18.0
+offset_right = -16.0
+offset_bottom = 18.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_constants/separation = 10
+alignment = 2
+
+[node name="ShopButton" type="Button" parent="TopHUD/HUDRoot/UtilityButtons"]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+focus_mode = 0
+text = "Shop"
+
+[node name="CatalogButton" type="Button" parent="TopHUD/HUDRoot/UtilityButtons"]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+focus_mode = 0
+text = "Katalog"
+
+[node name="SettingsButton" type="Button" parent="TopHUD/HUDRoot/UtilityButtons"]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+focus_mode = 0
+text = "Settings"
+
+[node name="PopupLayer" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="ShopPopup" parent="PopupLayer" instance=ExtResource("4_shop")]
+
+[node name="CatalogPopup" parent="PopupLayer" instance=ExtResource("5_catalog")]
+
+[node name="SettingsPopup" parent="PopupLayer" instance=ExtResource("6_settings")]
+
+[node name="MilestonePopup" parent="PopupLayer" instance=ExtResource("7_milestone")]
