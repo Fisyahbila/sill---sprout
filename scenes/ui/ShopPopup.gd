@@ -58,6 +58,16 @@ func _build_shop_rows() -> void:
 		swatch.color = pot_color
 		hbox.add_child(swatch)
 		
+		var pot_tex: Texture2D = GameDatabase.get_pot_texture(pot_id)
+		if pot_tex != null:
+			swatch.color = Color(1, 1, 1, 0)
+			var icon_rect: TextureRect = TextureRect.new()
+			icon_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			icon_rect.texture = pot_tex
+			icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			swatch.add_child(icon_rect)
+		
 		var info_vbox: VBoxContainer = VBoxContainer.new()
 		info_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		info_vbox.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -71,7 +81,7 @@ func _build_shop_rows() -> void:
 		var sub_lbl: Label = Label.new()
 		sub_lbl.text = desc
 		sub_lbl.add_theme_font_size_override("font_size", 11)
-		sub_lbl.add_theme_color_override("font_color", Color(0.82, 0.80, 0.75))
+		sub_lbl.add_theme_color_override("font_color", Color("#8C6D53"))
 		info_vbox.add_child(sub_lbl)
 		
 		var owned_lbl: Label = Label.new()

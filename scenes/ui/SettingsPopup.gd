@@ -1,7 +1,10 @@
 extends Control
 
 ## Popup Pengaturan (SettingsPopup): Slider/mute volume BGM & SFX,
-## serta tombol Reset Keseluruhan Progres dengan dialog konfirmasi.
+## tombol Kembali ke Menu Utama, serta tombol Reset Keseluruhan Progres dengan dialog konfirmasi.
+
+signal main_menu_requested()
+signal progress_reset_completed()
 
 @onready var bgm_slider: HSlider = $Panel/Margin/VBox/AudioSection/BGMRow/BGMSlider
 @onready var bgm_percent_label: Label = $Panel/Margin/VBox/AudioSection/BGMRow/BGMPercentLabel
@@ -13,6 +16,7 @@ extends Control
 
 @onready var reset_button: Button = $Panel/Margin/VBox/ResetSection/ResetButton
 @onready var status_label: Label = $Panel/Margin/VBox/ResetSection/StatusLabel
+@onready var main_menu_button: Button = $Panel/Margin/VBox/FooterBox/MainMenuButton
 @onready var close_button: Button = $Panel/Margin/VBox/FooterBox/CloseButton
 
 @onready var confirm_overlay: Control = $ConfirmOverlay
@@ -27,6 +31,7 @@ func _ready() -> void:
 	sfx_slider.focus_mode = Control.FOCUS_NONE
 	sfx_mute_check.focus_mode = Control.FOCUS_NONE
 	reset_button.focus_mode = Control.FOCUS_NONE
+	main_menu_button.focus_mode = Control.FOCUS_NONE
 	close_button.focus_mode = Control.FOCUS_NONE
 	confirm_yes_button.focus_mode = Control.FOCUS_NONE
 	confirm_no_button.focus_mode = Control.FOCUS_NONE
@@ -39,7 +44,14 @@ func _ready() -> void:
 	reset_button.pressed.connect(_on_reset_button_pressed)
 	confirm_yes_button.pressed.connect(_on_confirm_reset_yes)
 	confirm_no_button.pressed.connect(func() -> void: confirm_overlay.visible = false)
+	main_menu_button.pressed.connect(func() -> void:
+		AudioManager.play_sfx("ui_click")
+		confirm_overlay.visible = false
+		hide()
+		main_menu_requested.emit()
+	)
 	close_button.pressed.connect(func() -> void:
+		AudioManager.play_sfx("ui_click")
 		confirm_overlay.visible = false
 		hide()
 	)
@@ -47,7 +59,8 @@ func _ready() -> void:
 	visibility_changed.connect(func() -> void:
 		if visible:
 			confirm_overlay.visible = false
-			status_label.text = "File simpanan otomatis: user://sill_and_sprout_save.json"
+			status_label.text = ""
+			status_label.visible = false
 			_sync_from_audio_manager()
 	)
 	_sync_from_audio_manager()
@@ -107,3 +120,5 @@ func _on_confirm_reset_yes() -> void:
 	SaveManager.reset_all_progress()
 	status_label.text = "Seluruh progres berhasil di-reset ke kondisi awal (5 Pot Terakota gratis)."
 	AudioManager.play_sfx("slide")
+	hide()
+	progress_reset_completed.emit()

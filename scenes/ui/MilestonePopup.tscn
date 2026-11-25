@@ -72,7 +72,7 @@ vertical_alignment = 1
 
 [node name="TitleLabel" type="Label" parent="Panel/Margin/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.96, 0.92, 0.78, 1)
+theme_override_colors/font_color = Color(0.29, 0.216, 0.157, 1)
 theme_override_font_sizes/font_size = 26
 text = "Window Garden Complete!"
 horizontal_alignment = 1
@@ -80,7 +80,7 @@ horizontal_alignment = 1
 [node name="MessageLabel" type="Label" parent="Panel/Margin/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_colors/font_color = Color(0.88, 0.88, 0.84, 1)
+theme_override_colors/font_color = Color(0.549, 0.427, 0.325, 1)
 theme_override_font_sizes/font_size = 14
 text = "Selamat! Anda telah merawat seluruh 5 spesies tanaman hingga mekar penuh dan mengoleksi ke-5 variasi pot di ambang jendela.
 

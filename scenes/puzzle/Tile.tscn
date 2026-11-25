@@ -20,7 +20,22 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.86, 0.8, 0.7, 1)
+color = Color(0.95, 0.91, 0.84, 1)
+
+[node name="SpriteRect" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
 
 [node name="BorderRect" type="ReferenceRect" parent="."]
 layout_mode = 1
@@ -30,52 +45,62 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-border_color = Color(0.35, 0.3, 0.25, 0.35)
+border_color = Color(0.549, 0.427, 0.325, 0.85)
 border_width = 2.0
 editor_only = false
 
 [node name="BadgeLabel" type="Label" parent="."]
+visible = false
 layout_mode = 1
-anchors_preset = 10
+anchors_preset = 1
+anchor_left = 1.0
 anchor_right = 1.0
-offset_left = 4.0
-offset_top = 3.0
+offset_left = -46.0
+offset_top = 2.0
 offset_right = -4.0
-offset_bottom = 17.0
-grow_horizontal = 2
-theme_override_colors/font_color = Color(0.25, 0.22, 0.18, 0.75)
-theme_override_font_sizes/font_size = 10
-text = "BIBIT"
-horizontal_alignment = 1
+offset_bottom = 16.0
+grow_horizontal = 0
+theme_override_colors/font_color = Color(0.29, 0.216, 0.157, 0.75)
+theme_override_font_sizes/font_size = 9
+horizontal_alignment = 2
 
-[node name="VBox" type="VBoxContainer" parent="."]
+[node name="LevelBadge" type="ColorRect" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 3.0
+offset_top = 3.0
+offset_right = 27.0
+offset_bottom = 21.0
+mouse_filter = 2
+color = Color(0.98, 0.953, 0.902, 0.88)
+
+[node name="LevelLabel" type="Label" parent="LevelBadge"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 4.0
-offset_top = 16.0
-offset_right = -4.0
-offset_bottom = -4.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
-theme_override_constants/separation = 1
-alignment = 1
-
-[node name="LevelLabel" type="Label" parent="VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.18, 0.16, 0.14, 1)
-theme_override_font_sizes/font_size = 22
-text = "2"
+theme_override_colors/font_color = Color(0.29, 0.216, 0.157, 1)
+theme_override_font_sizes/font_size = 12
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="NameLabel" type="Label" parent="VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.18, 0.16, 0.14, 1)
-theme_override_font_sizes/font_size = 11
-text = "Benih"
+[node name="NameLabel" type="Label" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_top = -17.0
+offset_right = -2.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.29, 0.216, 0.157, 1)
+theme_override_font_sizes/font_size = 10
 horizontal_alignment = 1
 vertical_alignment = 1
-autowrap_mode = 2
+clip_text = true

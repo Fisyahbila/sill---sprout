@@ -62,7 +62,7 @@ text = "Toko Pot Ambang Jendela"
 
 [node name="PetalsBalanceLabel" type="Label" parent="Panel/Margin/VBox/HeaderBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.98, 0.78, 0.86, 1)
+theme_override_colors/font_color = Color(0.549, 0.427, 0.325, 1)
 theme_override_font_sizes/font_size = 16
 text = "Kelopak Jatuh Anda: 0"
 horizontal_alignment = 2

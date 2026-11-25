@@ -3,7 +3,9 @@ extends Control
 ## Popup Buku Katalog (CatalogPopup): Menampilkan 5 spesies tanaman dan 5 jenis pot.
 ## Item belum terbuka tampil sebagai siluet gelap; item terbuka tampil berwarna lengkap dengan info kebutuhan Air & Matahari.
 
-const SILHOUETTE_COLOR: Color = Color(0.16, 0.16, 0.18, 1.0)
+const SILHOUETTE_COLOR: Color = Color(0.42, 0.36, 0.31, 0.85)
+const TEXT_DARK: Color = Color("#4A3728")
+const TEXT_MUTED: Color = Color("#8C6D53")
 
 @onready var progress_summary_label: Label = $Panel/Margin/VBox/HeaderBox/ProgressSummaryLabel
 @onready var plants_grid: HBoxContainer = $Panel/Margin/VBox/PlantsSection/PlantsGrid
@@ -65,8 +67,14 @@ func _create_card_widget(parent_container: Container, min_size: Vector2) -> Dict
 	panel.add_child(vbox)
 	
 	var swatch: ColorRect = ColorRect.new()
-	swatch.custom_minimum_size = Vector2(0, 56)
+	swatch.custom_minimum_size = Vector2(0, 62)
 	vbox.add_child(swatch)
+	
+	var icon_rect: TextureRect = TextureRect.new()
+	icon_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	swatch.add_child(icon_rect)
 	
 	var swatch_badge: Label = Label.new()
 	swatch_badge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -89,6 +97,7 @@ func _create_card_widget(parent_container: Container, min_size: Vector2) -> Dict
 	
 	return {
 		"swatch": swatch,
+		"icon_rect": icon_rect,
 		"badge": swatch_badge,
 		"name_label": name_lbl,
 		"detail_label": detail_lbl
@@ -113,30 +122,36 @@ func _refresh_catalog_ui() -> void:
 		var is_unlocked: bool = GameState.unlocked_plants.has(species_id)
 		
 		var swatch: ColorRect = card["swatch"]
+		var icon_rect: TextureRect = card["icon_rect"]
 		var badge: Label = card["badge"]
 		var name_lbl: Label = card["name_label"]
 		var detail_lbl: Label = card["detail_label"]
+		var plant_tex: Texture2D = GameDatabase.get_plant_stage_texture(species_id, "bloomed")
+		icon_rect.texture = plant_tex
+		icon_rect.visible = (plant_tex != null)
 		
 		if is_unlocked:
-			swatch.color = p_data.get("color", Color(0.5, 0.75, 0.5))
-			badge.text = "MEKAR"
-			badge.add_theme_color_override("font_color", Color(0.12, 0.14, 0.12))
+			swatch.color = Color(1, 1, 1, 0) if plant_tex != null else p_data.get("color", Color(0.5, 0.75, 0.5))
+			icon_rect.modulate = Color(1, 1, 1, 1)
+			badge.text = "" if plant_tex != null else "MEKAR"
+			badge.add_theme_color_override("font_color", TEXT_DARK)
 			name_lbl.text = str(p_data.get("name", species_id))
-			name_lbl.add_theme_color_override("font_color", Color(0.96, 0.94, 0.88))
+			name_lbl.add_theme_color_override("font_color", TEXT_DARK)
 			detail_lbl.text = "Air: %d | Surya: %d\n%s" % [
 				int(p_data.get("water_needed", 1)),
 				int(p_data.get("sun_needed", 1)),
 				str(p_data.get("description", ""))
 			]
-			detail_lbl.add_theme_color_override("font_color", Color(0.84, 0.90, 0.82))
+			detail_lbl.add_theme_color_override("font_color", TEXT_MUTED)
 		else:
-			swatch.color = SILHOUETTE_COLOR
+			swatch.color = Color(0.2, 0.18, 0.16, 0.18) if plant_tex != null else SILHOUETTE_COLOR
+			icon_rect.modulate = Color(0.12, 0.10, 0.08, 0.92)
 			badge.text = "???"
-			badge.add_theme_color_override("font_color", Color(0.55, 0.55, 0.60))
+			badge.add_theme_color_override("font_color", Color("#FAF3E6"))
 			name_lbl.text = "Spesies Terkunci"
-			name_lbl.add_theme_color_override("font_color", Color(0.60, 0.60, 0.64))
+			name_lbl.add_theme_color_override("font_color", TEXT_MUTED)
 			detail_lbl.text = "Rawat tanaman hingga mekar penuh untuk membuka"
-			detail_lbl.add_theme_color_override("font_color", Color(0.52, 0.52, 0.56))
+			detail_lbl.add_theme_color_override("font_color", TEXT_MUTED)
 	
 	for pot_id: String in GameDatabase.POT_ORDER:
 		var card: Dictionary = _pot_cards[pot_id]
@@ -144,27 +159,33 @@ func _refresh_catalog_ui() -> void:
 		var is_unlocked: bool = GameState.unlocked_pots.has(pot_id)
 		
 		var swatch: ColorRect = card["swatch"]
+		var icon_rect: TextureRect = card["icon_rect"]
 		var badge: Label = card["badge"]
 		var name_lbl: Label = card["name_label"]
 		var detail_lbl: Label = card["detail_label"]
+		var pot_tex: Texture2D = GameDatabase.get_pot_texture(pot_id)
+		icon_rect.texture = pot_tex
+		icon_rect.visible = (pot_tex != null)
 		
 		if is_unlocked:
-			swatch.color = pot_data.get("color", Color(0.78, 0.45, 0.33))
-			badge.text = "TERBUKA"
-			badge.add_theme_color_override("font_color", Color(0.14, 0.12, 0.10))
+			swatch.color = Color(1, 1, 1, 0) if pot_tex != null else pot_data.get("color", Color(0.78, 0.45, 0.33))
+			icon_rect.modulate = Color(1, 1, 1, 1)
+			badge.text = "" if pot_tex != null else "TERBUKA"
+			badge.add_theme_color_override("font_color", TEXT_DARK)
 			name_lbl.text = str(pot_data.get("name", pot_id))
-			name_lbl.add_theme_color_override("font_color", Color(0.96, 0.94, 0.88))
+			name_lbl.add_theme_color_override("font_color", TEXT_DARK)
 			var price: int = int(pot_data.get("price", 0))
 			if price <= 0:
 				detail_lbl.text = "Pot Awal Gratis\n(%s)" % str(pot_data.get("description", ""))
 			else:
 				detail_lbl.text = "Harga: %d Kelopak\n(%s)" % [price, str(pot_data.get("description", ""))]
-			detail_lbl.add_theme_color_override("font_color", Color(0.88, 0.84, 0.78))
+			detail_lbl.add_theme_color_override("font_color", TEXT_MUTED)
 		else:
-			swatch.color = SILHOUETTE_COLOR
+			swatch.color = Color(0.2, 0.18, 0.16, 0.18) if pot_tex != null else SILHOUETTE_COLOR
+			icon_rect.modulate = Color(0.12, 0.10, 0.08, 0.92)
 			badge.text = "???"
-			badge.add_theme_color_override("font_color", Color(0.55, 0.55, 0.60))
+			badge.add_theme_color_override("font_color", Color("#FAF3E6"))
 			name_lbl.text = "Pot Terkunci"
-			name_lbl.add_theme_color_override("font_color", Color(0.60, 0.60, 0.64))
+			name_lbl.add_theme_color_override("font_color", TEXT_MUTED)
 			detail_lbl.text = "Beli di Toko Pot untuk membuka"
-			detail_lbl.add_theme_color_override("font_color", Color(0.52, 0.52, 0.56))
+			detail_lbl.add_theme_color_override("font_color", TEXT_MUTED)

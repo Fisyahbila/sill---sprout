@@ -3,6 +3,7 @@ extends Control
 ## Window 1: Papan Puzzle 2048 (Grid 5x5) dengan Mode A (Pembibitan) & Mode B (Siklus Cuaca),
 ## Auto-Harvest, Booster Dewdrop (sapu 3x3 tengah), dan deteksi kondisi Stuck.
 
+const COZY := preload("res://scripts/CozyTheme.gd")
 const TILE_SCENE: PackedScene = preload("res://scenes/puzzle/Tile.tscn")
 const GRID_SIZE: int = 5
 const TILE_SIZE: float = 88.0
@@ -15,6 +16,7 @@ const MODE_WEATHER: String = "weather"
 const HARVEST_LEVEL_NURSERY: int = 64
 const HARVEST_LEVEL_WEATHER: int = 32
 
+@onready var desk_bg_tex: TextureRect = $DeskBgTex
 @onready var mode_a_button: Button = $MainLayout/LeftColumn/ModePanel/VBox/ModeAButton
 @onready var mode_b_button: Button = $MainLayout/LeftColumn/ModePanel/VBox/ModeBButton
 @onready var mode_desc_label: Label = $MainLayout/LeftColumn/ModePanel/VBox/ModeDescLabel
@@ -37,6 +39,23 @@ var is_animating: bool = false
 var visual_tiles: Array = [] # 2D Array [r][c] menyimpan referensi Node Tile
 
 func _ready() -> void:
+	board_frame.add_theme_stylebox_override("panel", COZY.make_box(COZY.PANEL_BG, COZY.BORDER, 3, 14, 0.0))
+	var desk_tex: Texture2D = GameDatabase.get_environment_texture("bg_puzzle_desk")
+	if desk_tex != null:
+		desk_bg_tex.texture = desk_tex
+		desk_bg_tex.visible = true
+	var dew_tex: Texture2D = GameDatabase.get_ui_texture("dewdrop")
+	if dew_tex != null:
+		dewdrop_button.icon = dew_tex
+		dewdrop_button.expand_icon = true
+	var mode_a_tex: Texture2D = GameDatabase.get_tile_texture("nursery", 64)
+	if mode_a_tex != null:
+		mode_a_button.icon = mode_a_tex
+		mode_a_button.expand_icon = true
+	var mode_b_tex: Texture2D = GameDatabase.get_tile_texture("water", 32)
+	if mode_b_tex != null:
+		mode_b_button.icon = mode_b_tex
+		mode_b_button.expand_icon = true
 	_init_visual_grid_array()
 	_build_board_background_cells()
 	
@@ -61,7 +80,10 @@ func _input(event: InputEvent) -> void:
 	if not is_visible_in_tree():
 		return
 	
-	# Jangan gerakkan papan jika ada popup yang sedang terbuka di PopupLayer
+	# Jangan gerakkan papan jika MainMenu atau ada popup yang sedang terbuka
+	var main_menu_node: CanvasItem = get_tree().root.find_child("MainMenu", true, false) as CanvasItem
+	if main_menu_node != null and main_menu_node.visible:
+		return
 	var popup_layer: Node = get_tree().root.find_child("PopupLayer", true, false)
 	if popup_layer != null:
 		for child: Node in popup_layer.get_children():
@@ -105,10 +127,10 @@ func _build_board_background_cells() -> void:
 	
 	for r in range(GRID_SIZE):
 		for c in range(GRID_SIZE):
-			var cell_bg: ColorRect = ColorRect.new()
+			var cell_bg: Panel = Panel.new()
 			cell_bg.size = Vector2(TILE_SIZE, TILE_SIZE)
 			cell_bg.position = _grid_to_pixel(r, c)
-			cell_bg.color = Color(0.76, 0.71, 0.63, 0.55)
+			cell_bg.add_theme_stylebox_override("panel", COZY.make_box(COZY.TRACK_BG, Color(COZY.BORDER, 0.45), 1, 8, 0.0))
 			cell_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			grid_bg_layer.add_child(cell_bg)
 
@@ -188,6 +210,7 @@ func _spawn_random_tile_in_state(mode: String) -> Vector2i:
 func _switch_mode(new_mode: String) -> void:
 	if is_animating or current_mode == new_mode:
 		return
+	AudioManager.play_sfx("ui_click")
 	current_mode = new_mode
 	_refresh_mode_ui()
 	_rebuild_visual_board_from_state()
@@ -197,18 +220,15 @@ func _refresh_mode_ui() -> void:
 	var is_nursery: bool = (current_mode == MODE_NURSERY)
 	mode_a_button.disabled = is_nursery
 	mode_b_button.disabled = not is_nursery
-	
-	if is_nursery:
-		mode_desc_label.text = "Aktif: Mode A — Meja Pembibitan\nGabungkan Benih (2) hingga Tanaman Siap Pindah (64 - Auto-Harvest)."
-	else:
-		mode_desc_label.text = "Aktif: Mode B — Siklus Cuaca\nJalur Air & Surya terpisah. Gabungkan (2) hingga Awan Hujan / Matahari Penuh (32 - Auto-Harvest)."
+	mode_desc_label.text = ""
+	mode_desc_label.visible = false
 
 func _on_inventory_updated() -> void:
 	_ensure_initial_boards_seeded()
-	seedlings_label.text = "Tanaman Siap Pindah: %d" % GameState.seedlings_ready
-	rain_label.text = "Awan Hujan (Air): %d" % GameState.rain_clouds
-	sun_label.text = "Matahari Penuh (Surya): %d" % GameState.full_suns
-	dewdrops_label.text = "Embun Pagi (Dewdrop): %d" % GameState.dewdrops
+	seedlings_label.text = "Bibit Siap Pindah: %d" % GameState.seedlings_ready
+	rain_label.text = "Awan Hujan: %d" % GameState.rain_clouds
+	sun_label.text = "Matahari Penuh: %d" % GameState.full_suns
+	dewdrops_label.text = "Embun Pagi: %d" % GameState.dewdrops
 	dewdrop_button.disabled = (GameState.dewdrops <= 0)
 	if not is_animating:
 		_rebuild_visual_board_from_state()

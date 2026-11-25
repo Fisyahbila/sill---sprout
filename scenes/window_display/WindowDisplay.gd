@@ -1,34 +1,47 @@
 extends Control
 
-## Window 2: Ambang Jendela (5 Slot Pot, Drag-and-Drop Pot/Bibit/Air/Surya,
-## Visual Siklus Pagi <-> Malam, Spawn Dewdrop + Anti Soft-Lock di Kaca, & Falling Petal).
+## Window 2: Ambang Jendela dengan integrasi aset Fase 5:
+## - Latar langit sky_day.png & sky_night.png (crossfade halus saat pergantian siklus Pagi/Malam).
+## - Bingkai jendela window_frame.png (1280x720 full-bleed dengan 3 kaca transparan).
+## - 5 PotSlot transparan berjajar di atas ambang jendela.
+## - Elemen perawatan melayang (Awan Hujan kiri, Matahari Penuh kanan) dengan kartu ui_card_weather.png + sprite tile_water_32 / tile_sun_32.
+## - Rak inventori Pot & Bibit di bawah ambang jendela (ui_panel_shelf_bottom.png + icon_inventory.png).
+## - Dewdrop (50%/tanaman + Anti Soft-Lock di kaca panel 1, hangus di 50% bar Pagi) & Falling Petal (15-55 detik).
 
+const COZY := preload("res://scripts/CozyTheme.gd")
 const DRAG_TOKEN_SCRIPT: GDScript = preload("res://scripts/DragItemToken.gd")
 const DEWDROP_SCENE: PackedScene = preload("res://scenes/window_display/Dewdrop.tscn")
 
-const DAY_SKY_COLOR: Color = Color(0.76, 0.87, 0.92, 1.0)
-const NIGHT_SKY_COLOR: Color = Color(0.18, 0.22, 0.36, 1.0)
-const DAY_GLASS_TINT: Color = Color(0.96, 0.94, 0.86, 0.18)
-const NIGHT_GLASS_TINT: Color = Color(0.14, 0.17, 0.30, 0.42)
+const DAY_SKY_COLOR: Color = Color(0.80, 0.90, 0.95, 1.0)
+const NIGHT_SKY_COLOR: Color = Color(0.20, 0.24, 0.40, 1.0)
+const DAY_FRAME_MODULATE: Color = Color(1.0, 1.0, 1.0, 1.0)
+const NIGHT_FRAME_MODULATE: Color = Color(0.76, 0.80, 0.92, 1.0)
 
 const PETAL_CHECK_INTERVAL_MIN: float = 15.0
 const PETAL_CHECK_INTERVAL_MAX: float = 55.0
 const PLANT_DEWDROP_SPAWN_CHANCE: float = 0.50
 const DEWDROP_EXPIRE_PROGRESS: float = 0.50
 
-@onready var sky_rect: ColorRect = $EnvironmentLayer/SkyRect
-@onready var celestial_body: ColorRect = $EnvironmentLayer/CelestialBody
-@onready var celestial_label: Label = $EnvironmentLayer/CelestialBody/CelestialLabel
-@onready var glass_tint_rect: ColorRect = $EnvironmentLayer/WindowFrame/GlassTintRect
-@onready var glass_dewdrop_anchor: Control = $EnvironmentLayer/WindowFrame/GlassDewdropAnchor
+const RACK_TOKEN_SIZE: Vector2 = Vector2(88, 76)
+const CARE_TOKEN_SIZE: Vector2 = Vector2(114, 108)
 
-@onready var dewdrop_count_label: Label = $WindowHeaderBar/HBox/DewdropCountLabel
-@onready var petal_count_label: Label = $WindowHeaderBar/HBox/PetalCountLabel
-@onready var phase_status_label: Label = $WindowHeaderBar/HBox/PhaseStatusLabel
+@onready var sky_fallback_rect: ColorRect = $SkyFallbackRect
+@onready var sky_day_tex: TextureRect = $SkyDayTex
+@onready var sky_night_tex: TextureRect = $SkyNightTex
+@onready var window_frame_tex: TextureRect = $WindowFrameTex
+@onready var fallback_window_frame: Control = $FallbackWindowFrame
+@onready var glass_dewdrop_anchor: Control = $GlassDewdropAnchor
 
-@onready var slots_container: HBoxContainer = $SillArea/SlotsContainer
-@onready var pots_token_box: HBoxContainer = $BottomTray/TrayMargin/TrayHBox/PotsSection/PotsTokenBox
-@onready var care_token_box: HBoxContainer = $BottomTray/TrayMargin/TrayHBox/CareSection/CareTokenBox
+@onready var slots_container: HBoxContainer = $SillSlots
+@onready var water_anchor: Control = $CareLeft/WaterAnchor
+@onready var sun_anchor: Control = $CareRight/SunAnchor
+
+@onready var inventory_shelf: PanelContainer = $InventoryShelf
+@onready var shelf_bg_tex: TextureRect = $InventoryShelf/ShelfBgTex
+@onready var shelf_icon_tex: TextureRect = $InventoryShelf/Margin/VBox/HeaderRow/ShelfIconTex
+@onready var pots_token_box: HBoxContainer = $InventoryShelf/Margin/VBox/TokensRow/PotsTokenBox
+@onready var seedling_token_box: HBoxContainer = $InventoryShelf/Margin/VBox/TokensRow/SeedlingTokenBox
+@onready var feedback_label: Label = $InventoryShelf/Margin/VBox/HeaderRow/FeedbackLabel
 
 var pot_slots: Array[Node] = []
 var pot_tokens: Dictionary = {}
@@ -36,15 +49,20 @@ var seedling_token: Panel = null
 var water_token: Panel = null
 var sun_token: Panel = null
 
+var selected_slot_index: int = -1
 var glass_dewdrop_node: Node = null
 var _sky_tween: Tween = null
 var _petal_timer: float = 20.0
 var _dewdrops_expired_this_morning: bool = false
 
 func _ready() -> void:
+	_setup_environment_textures()
+	
 	pot_slots.clear()
 	for child: Node in slots_container.get_children():
 		pot_slots.append(child)
+		if child.has_signal("slot_selected"):
+			child.connect("slot_selected", _on_slot_selected)
 	
 	_build_drag_tokens()
 	
@@ -59,7 +77,6 @@ func _ready() -> void:
 	_on_inventory_updated()
 	_on_window_slots_updated()
 	
-	# Spawn Embun Pagi di awal hanya jika masih di paruh pertama Pagi (< 50% bar Pagi)
 	if GameState.is_day and GameState.get_phase_progress() < DEWDROP_EXPIRE_PROGRESS:
 		_spawn_morning_dewdrops()
 	else:
@@ -67,17 +84,45 @@ func _ready() -> void:
 	
 	_reset_petal_timer()
 
+func _setup_environment_textures() -> void:
+	var day_tex: Texture2D = GameDatabase.get_environment_texture("sky_day")
+	var night_tex: Texture2D = GameDatabase.get_environment_texture("sky_night")
+	var frame_tex: Texture2D = GameDatabase.get_environment_texture("window_frame")
+	var shelf_tex: Texture2D = GameDatabase.get_ui_texture("panel_shelf_bottom")
+	var inv_icon: Texture2D = GameDatabase.get_ui_texture("inventory")
+	
+	if day_tex != null:
+		sky_day_tex.texture = day_tex
+		sky_day_tex.visible = true
+	if night_tex != null:
+		sky_night_tex.texture = night_tex
+		sky_night_tex.visible = true
+	
+	if frame_tex != null:
+		window_frame_tex.texture = frame_tex
+		window_frame_tex.visible = true
+		fallback_window_frame.visible = false
+	else:
+		window_frame_tex.visible = false
+		fallback_window_frame.visible = true
+	
+	if shelf_tex != null:
+		shelf_bg_tex.texture = shelf_tex
+		shelf_bg_tex.visible = true
+		inventory_shelf.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	if inv_icon != null:
+		shelf_icon_tex.texture = inv_icon
+		shelf_icon_tex.visible = true
+
 func _input(event: InputEvent) -> void:
 	if not is_visible_in_tree():
 		return
-	# Pastikan tombol Arrow tidak memicu fokus/efek apa pun di Window 2
 	if event is InputEventKey:
 		var key_event: InputEventKey = event as InputEventKey
 		if key_event.keycode in [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]:
 			get_viewport().set_input_as_handled()
 
 func _process(delta: float) -> void:
-	# Hanguskan seluruh Embun Pagi yang belum diambil saat bar Pagi mencapai setengah (50%)
 	if not _dewdrops_expired_this_morning:
 		if (not GameState.is_day) or (GameState.get_phase_progress() >= DEWDROP_EXPIRE_PROGRESS):
 			_expire_all_active_dewdrops()
@@ -91,45 +136,54 @@ func _process(delta: float) -> void:
 func _reset_petal_timer() -> void:
 	_petal_timer = randf_range(PETAL_CHECK_INTERVAL_MIN, PETAL_CHECK_INTERVAL_MAX)
 
+func _create_token(parent: Control, token_size: Vector2, floating: bool) -> Panel:
+	var token: Panel = Panel.new()
+	token.set_script(DRAG_TOKEN_SCRIPT)
+	token.set("token_size", token_size)
+	token.set("floating_style", floating)
+	token.set("quick_use_enabled", floating)
+	parent.add_child(token)
+	return token
+
 func _build_drag_tokens() -> void:
 	for child: Node in pots_token_box.get_children():
 		child.queue_free()
-	for child: Node in care_token_box.get_children():
+	for child: Node in seedling_token_box.get_children():
 		child.queue_free()
 	
+	# Rak bawah ambang: 5 jenis pot + Tanaman Siap Pindah
 	pot_tokens.clear()
 	for pot_id: String in GameDatabase.POT_ORDER:
 		var p_data: Dictionary = GameDatabase.get_pot_data(pot_id)
-		var token: Panel = Panel.new()
-		token.set_script(DRAG_TOKEN_SCRIPT)
-		pots_token_box.add_child(token)
-		token.call("configure_token", "pot", str(p_data.get("name", pot_id)), p_data.get("color", Color(0.78, 0.45, 0.33)), pot_id)
+		var pot_tex: Texture2D = GameDatabase.get_pot_texture(pot_id)
+		var token: Panel = _create_token(pots_token_box, RACK_TOKEN_SIZE, false)
+		token.call("configure_token", "pot", str(p_data.get("name", pot_id)), p_data.get("color", Color(0.78, 0.45, 0.33)), pot_id, "", pot_tex)
+		token.tooltip_text = "%s — drag ke slot kosong di ambang jendela" % str(p_data.get("name", pot_id))
 		pot_tokens[pot_id] = token
 	
-	seedling_token = Panel.new()
-	seedling_token.set_script(DRAG_TOKEN_SCRIPT)
-	care_token_box.add_child(seedling_token)
-	seedling_token.call("configure_token", "seedling", "Tanaman Siap Pindah (Bibit RNG)", Color(0.45, 0.74, 0.48))
+	var seedling_tex: Texture2D = GameDatabase.get_tile_texture("nursery", 64)
+	seedling_token = _create_token(seedling_token_box, RACK_TOKEN_SIZE, false)
+	seedling_token.call("configure_token", "seedling", "Bibit Siap Pindah", Color(0.45, 0.74, 0.48), "", "", seedling_tex)
+	seedling_token.tooltip_text = "Tanaman Siap Pindah — drag ke pot kosong (spesies acak)"
 	
-	water_token = Panel.new()
-	water_token.set_script(DRAG_TOKEN_SCRIPT)
-	care_token_box.add_child(water_token)
-	water_token.call("configure_token", "water", "Awan Hujan (+1 Air)", Color(0.46, 0.72, 0.92))
+	# Elemen perawatan melayang di sisi kiri & kanan jendela
+	var water_tex: Texture2D = GameDatabase.get_tile_texture("water", 32)
+	water_token = _create_token(water_anchor, CARE_TOKEN_SIZE, true)
+	water_token.call("configure_token", "water", "Awan Hujan", Color(0.56, 0.76, 0.92), "", "+1 Air", water_tex)
+	water_token.tooltip_text = "Drag ke tanaman, atau klik untuk memberi +1 Air ke tanaman terpilih"
+	water_token.connect("quick_used", _on_care_quick_used)
 	
-	sun_token = Panel.new()
-	sun_token.set_script(DRAG_TOKEN_SCRIPT)
-	care_token_box.add_child(sun_token)
-	sun_token.call("configure_token", "sun", "Matahari Penuh (+1 Surya)", Color(0.95, 0.76, 0.36))
+	var sun_tex: Texture2D = GameDatabase.get_tile_texture("sun", 32)
+	sun_token = _create_token(sun_anchor, CARE_TOKEN_SIZE, true)
+	sun_token.call("configure_token", "sun", "Matahari Penuh", Color(0.97, 0.80, 0.42), "", "+1 Surya", sun_tex)
+	sun_token.tooltip_text = "Drag ke tanaman, atau klik untuk memberi +1 Surya ke tanaman terpilih"
+	sun_token.connect("quick_used", _on_care_quick_used)
 
 func _on_inventory_updated() -> void:
-	dewdrop_count_label.text = "Embun Pagi (Dewdrop): %d" % GameState.dewdrops
-	petal_count_label.text = "Kelopak Jatuh: %d" % GameState.petals
-	
 	for pot_id: String in pot_tokens.keys():
 		var token: Panel = pot_tokens[pot_id]
 		var count: int = int(GameState.owned_pots.get(pot_id, 0))
 		token.call("set_count", count)
-		# Tampilkan pot di baki jika sudah pernah terbuka di katalog atau stok > 0
 		token.visible = (count > 0) or GameState.unlocked_pots.has(pot_id)
 	
 	if seedling_token != null:
@@ -143,6 +197,46 @@ func _on_window_slots_updated() -> void:
 	for slot_node: Node in pot_slots:
 		if slot_node.has_method("refresh_from_state"):
 			slot_node.call("refresh_from_state")
+	if selected_slot_index >= 0 and selected_slot_index < pot_slots.size():
+		if not bool(pot_slots[selected_slot_index].call("has_healthy_plant")):
+			_set_selected_slot(-1)
+
+func _on_slot_selected(index: int) -> void:
+	if index < 0 or index >= pot_slots.size():
+		return
+	if not bool(pot_slots[index].call("has_healthy_plant")):
+		return
+	AudioManager.play_sfx("ui_click")
+	_set_selected_slot(-1 if index == selected_slot_index else index)
+
+func _set_selected_slot(index: int) -> void:
+	selected_slot_index = index
+	for i in range(pot_slots.size()):
+		pot_slots[i].call("set_selected", i == selected_slot_index)
+
+func _on_care_quick_used(care_type: String) -> void:
+	var care_name: String = "Air" if care_type == "water" else "Surya"
+	var target: Node = null
+	
+	if selected_slot_index >= 0 and selected_slot_index < pot_slots.size():
+		var selected_slot: Node = pot_slots[selected_slot_index]
+		if bool(selected_slot.call("can_accept_care", care_type)):
+			target = selected_slot
+	if target == null:
+		for slot_node: Node in pot_slots:
+			if bool(slot_node.call("can_accept_care", care_type)):
+				target = slot_node
+				break
+	
+	if target == null:
+		feedback_label.text = "Tidak ada tanaman yang butuh %s saat ini." % care_name
+		return
+	
+	var plant_name: String = str(target.call("get_plant_display_name"))
+	var target_index: int = int(target.get("slot_index"))
+	if bool(target.call("apply_care", care_type)):
+		_set_selected_slot(target_index)
+		feedback_label.text = "+1 %s untuk %s (Slot #%d)" % [care_name, plant_name, target_index + 1]
 
 func _on_time_phase_changed(is_day: bool) -> void:
 	_apply_environment_phase(is_day, true)
@@ -151,36 +245,36 @@ func _on_time_phase_changed(is_day: bool) -> void:
 
 func _apply_environment_phase(is_day: bool, animate: bool) -> void:
 	var target_sky: Color = DAY_SKY_COLOR if is_day else NIGHT_SKY_COLOR
-	var target_tint: Color = DAY_GLASS_TINT if is_day else NIGHT_GLASS_TINT
-	var target_celestial: Color = Color(0.98, 0.88, 0.48, 1.0) if is_day else Color(0.88, 0.92, 0.98, 1.0)
-	
-	celestial_label.text = "MATAHARI PAGI" if is_day else "BULAN MALAM"
-	phase_status_label.text = "Suasana Jendela: Pagi Cerah" if is_day else "Suasana Jendela: Malam Tenang"
+	var target_day_alpha: float = 1.0 if is_day else 0.0
+	var target_night_alpha: float = 0.0 if is_day else 1.0
+	var target_frame_mod: Color = DAY_FRAME_MODULATE if is_day else NIGHT_FRAME_MODULATE
 	
 	if _sky_tween != null and _sky_tween.is_valid():
 		_sky_tween.kill()
 	
 	if not animate:
-		sky_rect.color = target_sky
-		glass_tint_rect.color = target_tint
-		celestial_body.color = target_celestial
+		sky_fallback_rect.color = target_sky
+		sky_day_tex.modulate.a = target_day_alpha
+		sky_night_tex.modulate.a = target_night_alpha
+		window_frame_tex.modulate = target_frame_mod
 	else:
-		_sky_tween = create_tween().set_parallel(true)
-		_sky_tween.tween_property(sky_rect, "color", target_sky, 2.0)
-		_sky_tween.tween_property(glass_tint_rect, "color", target_tint, 2.0)
-		_sky_tween.tween_property(celestial_body, "color", target_celestial, 2.0)
+		_sky_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		_sky_tween.tween_property(sky_fallback_rect, "color", target_sky, 2.2)
+		_sky_tween.tween_property(sky_day_tex, "modulate:a", target_day_alpha, 2.2)
+		_sky_tween.tween_property(sky_night_tex, "modulate:a", target_night_alpha, 2.2)
+		_sky_tween.tween_property(window_frame_tex, "modulate", target_frame_mod, 2.2)
 
 func _spawn_morning_dewdrops() -> void:
 	_dewdrops_expired_this_morning = false
 	
-	# 1. Wajib spawn 1 Embun Pagi di titik khusus kaca jendela (Anti Soft-Lock walaupun ke-5 slot pot kosong)
+	# 1. Wajib spawn 1 Embun Pagi di pojok kiri bawah kaca panel pertama (Anti Soft-Lock)
 	if not is_instance_valid(glass_dewdrop_node):
 		var glass_drop: Control = DEWDROP_SCENE.instantiate() as Control
 		glass_dewdrop_anchor.add_child(glass_drop)
 		glass_drop.position = Vector2.ZERO
 		glass_dewdrop_node = glass_drop
 	
-	# 2. Spawn Embun Pagi secara acak (50% chance) pada tanaman sehat yang sudah tertanam saat pergantian menuju Pagi
+	# 2. Spawn Embun Pagi secara acak (50%) pada tanaman sehat yang sudah tertanam
 	for slot_node: Node in pot_slots:
 		if slot_node.has_method("has_healthy_plant") and bool(slot_node.call("has_healthy_plant")):
 			if randf() <= PLANT_DEWDROP_SPAWN_CHANCE:

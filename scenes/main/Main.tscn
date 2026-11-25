@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scenes/main/Main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/window_display/WindowDisplay.tscn" id="2_window"]
@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/CatalogPopup.tscn" id="5_catalog"]
 [ext_resource type="PackedScene" path="res://scenes/ui/SettingsPopup.tscn" id="6_settings"]
 [ext_resource type="PackedScene" path="res://scenes/ui/MilestonePopup.tscn" id="7_milestone"]
+[ext_resource type="PackedScene" path="res://scenes/ui/MainMenu.tscn" id="8_mainmenu"]
 
 [node name="Main" type="Control"]
 layout_mode = 3
@@ -18,114 +19,252 @@ grow_vertical = 2
 script = ExtResource("1_main")
 
 [node name="ScreenContainer" type="Control" parent="."]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 
 [node name="WindowDisplay" parent="ScreenContainer" instance=ExtResource("2_window")]
-visible = false
 layout_mode = 1
 
 [node name="Puzzle2048" parent="ScreenContainer" instance=ExtResource("3_puzzle")]
+visible = false
 layout_mode = 1
 
 [node name="TopHUD" type="CanvasLayer" parent="."]
 
 [node name="HUDRoot" type="Control" parent="TopHUD"]
+visible = false
 layout_mode = 3
-anchors_preset = 10
+anchors_preset = 15
 anchor_right = 1.0
-offset_bottom = 64.0
+anchor_bottom = 1.0
 grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
-[node name="TopBarBg" type="ColorRect" parent="TopHUD/HUDRoot"]
+[node name="TopLeftPanel" type="PanelContainer" parent="TopHUD/HUDRoot"]
+layout_mode = 1
+offset_left = 18.0
+offset_top = 16.0
+offset_right = 294.0
+offset_bottom = 168.0
+
+[node name="HudBgTex" type="TextureRect" parent="TopHUD/HUDRoot/TopLeftPanel"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Margin" type="MarginContainer" parent="TopHUD/HUDRoot/TopLeftPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 18
+
+[node name="VBox" type="VBoxContainer" parent="TopHUD/HUDRoot/TopLeftPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="CycleRow" type="HBoxContainer" parent="TopHUD/HUDRoot/TopLeftPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="CycleIconTex" type="TextureRect" parent="TopHUD/HUDRoot/TopLeftPanel/Margin/VBox/CycleRow"]
+visible = false
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CycleIcon" type="ColorRect" parent="TopHUD/HUDRoot/TopLeftPanel/Margin/VBox/CycleRow"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.98, 0.8, 0.36, 1)
+
+[node name="CyclePhaseLabel" type="Label" parent="TopHUD/HUDRoot/TopLeftPanel/Margin/VBox/CycleRow"]
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Pagi"
+vertical_alignment = 1
+
+[node name="CycleProgressBar" type="ProgressBar" parent="TopHUD/HUDRoot/TopLeftPanel/Margin/VBox/CycleRow"]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+show_percentage = false
+
+[node name="SwitchScreenButton" type="Button" parent="TopHUD/HUDRoot/TopLeftPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 13
+text = "Ke Papan 2048"
+
+[node name="CounterRow" type="HBoxContainer" parent="TopHUD/HUDRoot/TopLeftPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="DewdropBox" type="HBoxContainer" parent="TopHUD/HUDRoot/TopLeftPanel/Margin/VBox/CounterRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 5
+
+[node name="DewdropIconTex" type="TextureRect" parent="TopHUD/HUDRoot/TopLeftPanel/Margin/VBox/CounterRow/DewdropBox"]
+visible = false
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DewdropDot" type="ColorRect" parent="TopHUD/HUDRoot/TopLeftPanel/Margin/VBox/CounterRow/DewdropBox"]
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.55, 0.82, 0.94, 1)
+
+[node name="DewdropCountLabel" type="Label" parent="TopHUD/HUDRoot/TopLeftPanel/Margin/VBox/CounterRow/DewdropBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Embun: 0"
+
+[node name="PetalBox" type="HBoxContainer" parent="TopHUD/HUDRoot/TopLeftPanel/Margin/VBox/CounterRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 5
+
+[node name="PetalIconTex" type="TextureRect" parent="TopHUD/HUDRoot/TopLeftPanel/Margin/VBox/CounterRow/PetalBox"]
+visible = false
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PetalDot" type="ColorRect" parent="TopHUD/HUDRoot/TopLeftPanel/Margin/VBox/CounterRow/PetalBox"]
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.95, 0.68, 0.78, 1)
+
+[node name="PetalCountLabel" type="Label" parent="TopHUD/HUDRoot/TopLeftPanel/Margin/VBox/CounterRow/PetalBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Kelopak: 0"
+
+[node name="TopRightColumn" type="VBoxContainer" parent="TopHUD/HUDRoot"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -224.0
+offset_top = 16.0
+offset_right = -18.0
+offset_bottom = 104.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="ButtonsRow" type="HBoxContainer" parent="TopHUD/HUDRoot/TopRightColumn"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 2
+
+[node name="ShopButton" type="Button" parent="TopHUD/HUDRoot/TopRightColumn/ButtonsRow"]
+custom_minimum_size = Vector2(58, 58)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+tooltip_text = "Toko Pot"
+flat = true
+
+[node name="IconRect" type="TextureRect" parent="TopHUD/HUDRoot/TopRightColumn/ButtonsRow/ShopButton"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.24, 0.21, 0.18, 0.85)
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
 
-[node name="SwitchScreenButton" type="Button" parent="TopHUD/HUDRoot"]
-layout_mode = 1
-anchors_preset = 4
-anchor_top = 0.5
-anchor_bottom = 0.5
-offset_left = 16.0
-offset_top = -18.0
-offset_right = 276.0
-offset_bottom = 18.0
-grow_vertical = 2
+[node name="CatalogButton" type="Button" parent="TopHUD/HUDRoot/TopRightColumn/ButtonsRow"]
+custom_minimum_size = Vector2(58, 58)
+layout_mode = 2
 focus_mode = 0
-text = "Ke Ambang Jendela (Window 2)"
+mouse_default_cursor_shape = 2
+tooltip_text = "Buku Katalog"
+flat = true
 
-[node name="CycleIndicator" type="HBoxContainer" parent="TopHUD/HUDRoot"]
+[node name="IconRect" type="TextureRect" parent="TopHUD/HUDRoot/TopRightColumn/ButtonsRow/CatalogButton"]
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -130.0
-offset_top = -16.0
-offset_right = 130.0
-offset_bottom = 16.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 12
-alignment = 1
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
 
-[node name="CyclePhaseLabel" type="Label" parent="TopHUD/HUDRoot/CycleIndicator"]
-custom_minimum_size = Vector2(70, 0)
+[node name="SettingsButton" type="Button" parent="TopHUD/HUDRoot/TopRightColumn/ButtonsRow"]
+custom_minimum_size = Vector2(58, 58)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.96, 0.94, 0.88, 1)
-text = "Pagi"
-horizontal_alignment = 2
-vertical_alignment = 1
+focus_mode = 0
+mouse_default_cursor_shape = 2
+tooltip_text = "Pengaturan"
+flat = true
 
-[node name="CycleProgressBar" type="ProgressBar" parent="TopHUD/HUDRoot/CycleIndicator"]
-custom_minimum_size = Vector2(160, 20)
-layout_mode = 2
-size_flags_vertical = 4
-show_percentage = false
-
-[node name="UtilityButtons" type="HBoxContainer" parent="TopHUD/HUDRoot"]
+[node name="IconRect" type="TextureRect" parent="TopHUD/HUDRoot/TopRightColumn/ButtonsRow/SettingsButton"]
 layout_mode = 1
-anchors_preset = 6
-anchor_left = 1.0
-anchor_top = 0.5
+anchors_preset = 15
 anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = -316.0
-offset_top = -18.0
-offset_right = -16.0
-offset_bottom = 18.0
-grow_horizontal = 0
+anchor_bottom = 1.0
+grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 10
-alignment = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
 
-[node name="ShopButton" type="Button" parent="TopHUD/HUDRoot/UtilityButtons"]
-custom_minimum_size = Vector2(90, 0)
+[node name="HoverCaptionPanel" type="PanelContainer" parent="TopHUD/HUDRoot/TopRightColumn"]
+visible = false
 layout_mode = 2
-focus_mode = 0
-text = "Shop"
+size_flags_horizontal = 8
+mouse_filter = 2
 
-[node name="CatalogButton" type="Button" parent="TopHUD/HUDRoot/UtilityButtons"]
-custom_minimum_size = Vector2(90, 0)
+[node name="HoverCaptionLabel" type="Label" parent="TopHUD/HUDRoot/TopRightColumn/HoverCaptionPanel"]
 layout_mode = 2
-focus_mode = 0
-text = "Katalog"
+theme_override_font_sizes/font_size = 11
+text = "Toko Pot"
+horizontal_alignment = 1
 
-[node name="SettingsButton" type="Button" parent="TopHUD/HUDRoot/UtilityButtons"]
-custom_minimum_size = Vector2(90, 0)
-layout_mode = 2
-focus_mode = 0
-text = "Settings"
+[node name="MainMenuLayer" type="CanvasLayer" parent="."]
+layer = 1
+
+[node name="MainMenu" parent="MainMenuLayer" instance=ExtResource("8_mainmenu")]
 
 [node name="PopupLayer" type="CanvasLayer" parent="."]
 layer = 2

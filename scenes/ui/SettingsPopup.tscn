@@ -66,7 +66,7 @@ theme_override_constants/separation = 12
 
 [node name="SectionTitle" type="Label" parent="Panel/Margin/VBox/AudioSection"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.92, 0.88, 0.78, 1)
+theme_override_colors/font_color = Color(0.29, 0.216, 0.157, 1)
 theme_override_font_sizes/font_size = 15
 text = "Pengaturan Audio"
 
@@ -136,7 +136,7 @@ theme_override_constants/separation = 8
 
 [node name="SectionTitle" type="Label" parent="Panel/Margin/VBox/ResetSection"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.96, 0.76, 0.72, 1)
+theme_override_colors/font_color = Color(0.62, 0.24, 0.2, 1)
 theme_override_font_sizes/font_size = 15
 text = "Data & Progres Permainan"
 
@@ -147,18 +147,25 @@ focus_mode = 0
 text = "Reset Keseluruhan Progres..."
 
 [node name="StatusLabel" type="Label" parent="Panel/Margin/VBox/ResetSection"]
+visible = false
 layout_mode = 2
-theme_override_colors/font_color = Color(0.82, 0.82, 0.78, 1)
+theme_override_colors/font_color = Color(0.549, 0.427, 0.325, 1)
 theme_override_font_sizes/font_size = 11
-text = "File simpanan otomatis: user://sill_and_sprout_save.json"
 autowrap_mode = 2
 
 [node name="FooterBox" type="HBoxContainer" parent="Panel/Margin/VBox"]
 layout_mode = 2
+theme_override_constants/separation = 14
 alignment = 1
 
+[node name="MainMenuButton" type="Button" parent="Panel/Margin/VBox/FooterBox"]
+custom_minimum_size = Vector2(150, 36)
+layout_mode = 2
+focus_mode = 0
+text = "Ke Menu Utama"
+
 [node name="CloseButton" type="Button" parent="Panel/Margin/VBox/FooterBox"]
-custom_minimum_size = Vector2(140, 36)
+custom_minimum_size = Vector2(130, 36)
 layout_mode = 2
 focus_mode = 0
 text = "Tutup"
@@ -214,7 +221,7 @@ alignment = 1
 
 [node name="ConfirmTitle" type="Label" parent="ConfirmOverlay/ConfirmPanel/Margin/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.98, 0.78, 0.74, 1)
+theme_override_colors/font_color = Color(0.62, 0.24, 0.2, 1)
 theme_override_font_sizes/font_size = 18
 text = "Konfirmasi Reset Progres"
 horizontal_alignment = 1
