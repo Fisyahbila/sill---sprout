@@ -1,7 +1,7 @@
 extends Node
 
-## Data statis spesifikasi 5 spesies tanaman, 5 jenis pot, tahapan tile 2048,
-## serta path tekstur environment & ikon UI dari res://assets/art/.
+## Static data specifications for 5 plant species, 5 pot types, 2048 tile stages,
+## and environment & UI texture paths from res://assets/art/.
 
 const PLANT_ORDER: Array[String] = [
 	"cactus",
@@ -14,10 +14,10 @@ const PLANT_ORDER: Array[String] = [
 const PLANTS: Dictionary = {
 	"cactus": {
 		"id": "cactus",
-		"name": "Kaktus",
+		"name": "Cactus",
 		"water_needed": 1,
 		"sun_needed": 3,
-		"description": "Hemat air, butuh banyak cahaya",
+		"description": "Drought-hardy, loves bright sunlight",
 		"color": Color(0.45, 0.72, 0.42),
 		"textures": {
 			"seedling": "res://assets/art/plants/plant_kaktus_1.png",
@@ -27,10 +27,10 @@ const PLANTS: Dictionary = {
 	},
 	"orchid": {
 		"id": "orchid",
-		"name": "Anggrek Bulan Mini",
+		"name": "Mini Moth Orchid",
 		"water_needed": 3,
 		"sun_needed": 1,
-		"description": "Suka lembap, cahaya teduh",
+		"description": "Loves humidity and gentle shade",
 		"color": Color(0.88, 0.68, 0.86),
 		"textures": {
 			"seedling": "res://assets/art/plants/plant_anggrek_1.png",
@@ -43,7 +43,7 @@ const PLANTS: Dictionary = {
 		"name": "Lavender",
 		"water_needed": 2,
 		"sun_needed": 2,
-		"description": "Seimbang",
+		"description": "Balanced water and sunlight needs",
 		"color": Color(0.64, 0.55, 0.84),
 		"textures": {
 			"seedling": "res://assets/art/plants/plant_lavender_1.png",
@@ -53,10 +53,10 @@ const PLANTS: Dictionary = {
 	},
 	"jasmine": {
 		"id": "jasmine",
-		"name": "Melati",
+		"name": "Jasmine",
 		"water_needed": 2,
 		"sun_needed": 3,
-		"description": "Butuh ekstra cahaya untuk mekar",
+		"description": "Needs extra sunlight to bloom",
 		"color": Color(0.95, 0.94, 0.82),
 		"textures": {
 			"seedling": "res://assets/art/plants/plant_melati_1.png",
@@ -69,7 +69,7 @@ const PLANTS: Dictionary = {
 		"name": "African Violet",
 		"water_needed": 3,
 		"sun_needed": 2,
-		"description": "Butuh ekstra kelembapan",
+		"description": "Thrives with extra moisture",
 		"color": Color(0.55, 0.42, 0.78),
 		"textures": {
 			"seedling": "res://assets/art/plants/plant_violet_1.png",
@@ -90,15 +90,15 @@ const POT_ORDER: Array[String] = [
 const POTS: Dictionary = {
 	"terracotta": {
 		"id": "terracotta",
-		"name": "Pot Terakota Klasik",
+		"name": "Classic Terracotta Pot",
 		"price": 0,
-		"description": "Gratis 5 buah di awal permainan",
+		"description": "5 free pots at the start",
 		"color": Color(0.78, 0.45, 0.33),
 		"texture": "res://assets/art/pots/pot_terakota.png"
 	},
 	"ceramic_white": {
 		"id": "ceramic_white",
-		"name": "Pot Keramik Putih Minimalis",
+		"name": "Minimalist Cream Ceramic Pot",
 		"price": 10,
 		"description": "Tier 2",
 		"color": Color(0.93, 0.92, 0.89),
@@ -106,7 +106,7 @@ const POTS: Dictionary = {
 	},
 	"vintage_teacup": {
 		"id": "vintage_teacup",
-		"name": "Pot Cangkir Teh Vintage",
+		"name": "Vintage Teacup Pot",
 		"price": 25,
 		"description": "Tier 3",
 		"color": Color(0.85, 0.76, 0.65),
@@ -114,7 +114,7 @@ const POTS: Dictionary = {
 	},
 	"rattan_knit": {
 		"id": "rattan_knit",
-		"name": "Pot Anyaman Rotan / Rajut",
+		"name": "Woven Rattan Pot",
 		"price": 40,
 		"description": "Tier 4",
 		"color": Color(0.76, 0.62, 0.44),
@@ -122,7 +122,7 @@ const POTS: Dictionary = {
 	},
 	"pastel_cat": {
 		"id": "pastel_cat",
-		"name": "Pot Kucing Lukis Pastel",
+		"name": "Pastel Cat Pot",
 		"price": 60,
 		"description": "Tier 5",
 		"color": Color(0.94, 0.78, 0.80),
@@ -133,37 +133,37 @@ const POTS: Dictionary = {
 const NURSERY_TILES: Dictionary = {
 	2: {
 		"level": 2,
-		"name": "Benih",
+		"name": "Seed",
 		"color": Color(0.86, 0.80, 0.70),
 		"texture": "res://assets/art/tiles/tile_nursery_2.png"
 	},
 	4: {
 		"level": 4,
-		"name": "Kecambah",
+		"name": "Sprout",
 		"color": Color(0.78, 0.85, 0.68),
 		"texture": "res://assets/art/tiles/tile_nursery_4.png"
 	},
 	8: {
 		"level": 8,
-		"name": "Tunas Kecil",
+		"name": "Tiny Shoot",
 		"color": Color(0.66, 0.82, 0.62),
 		"texture": "res://assets/art/tiles/tile_nursery_8.png"
 	},
 	16: {
 		"level": 16,
-		"name": "Batang Berdaun",
+		"name": "Leafy Stem",
 		"color": Color(0.54, 0.76, 0.54),
 		"texture": "res://assets/art/tiles/tile_nursery_16.png"
 	},
 	32: {
 		"level": 32,
-		"name": "Kuncup Mekar",
+		"name": "Budding Plant",
 		"color": Color(0.45, 0.70, 0.50),
 		"texture": "res://assets/art/tiles/tile_nursery_32.png"
 	},
 	64: {
 		"level": 64,
-		"name": "Tanaman Siap Pindah",
+		"name": "Ready Seedling",
 		"color": Color(0.35, 0.64, 0.44),
 		"texture": "res://assets/art/tiles/tile_nursery_64.png"
 	}
@@ -172,31 +172,31 @@ const NURSERY_TILES: Dictionary = {
 const WEATHER_WATER_TILES: Dictionary = {
 	2: {
 		"level": 2,
-		"name": "Embun",
+		"name": "Dew",
 		"color": Color(0.82, 0.90, 0.96),
 		"texture": "res://assets/art/tiles/tile_water_2.png"
 	},
 	4: {
 		"level": 4,
-		"name": "Tetes Air",
+		"name": "Water Drop",
 		"color": Color(0.70, 0.84, 0.94),
 		"texture": "res://assets/art/tiles/tile_water_4.png"
 	},
 	8: {
 		"level": 8,
-		"name": "Gelas Air",
+		"name": "Water Cup",
 		"color": Color(0.58, 0.76, 0.92),
 		"texture": "res://assets/art/tiles/tile_water_8.png"
 	},
 	16: {
 		"level": 16,
-		"name": "Gembor Mini",
+		"name": "Mini Watering Can",
 		"color": Color(0.46, 0.68, 0.88),
 		"texture": "res://assets/art/tiles/tile_water_16.png"
 	},
 	32: {
 		"level": 32,
-		"name": "Awan Hujan",
+		"name": "Rain Cloud",
 		"color": Color(0.36, 0.58, 0.84),
 		"texture": "res://assets/art/tiles/tile_water_32.png"
 	}
@@ -205,31 +205,31 @@ const WEATHER_WATER_TILES: Dictionary = {
 const WEATHER_SUN_TILES: Dictionary = {
 	2: {
 		"level": 2,
-		"name": "Percikan Cahaya",
+		"name": "Light Spark",
 		"color": Color(0.98, 0.93, 0.76),
 		"texture": "res://assets/art/tiles/tile_sun_2.png"
 	},
 	4: {
 		"level": 4,
-		"name": "Sinar Hangat",
+		"name": "Warm Ray",
 		"color": Color(0.98, 0.88, 0.64),
 		"texture": "res://assets/art/tiles/tile_sun_4.png"
 	},
 	8: {
 		"level": 8,
-		"name": "Bola Surya",
+		"name": "Solar Orb",
 		"color": Color(0.96, 0.80, 0.50),
 		"texture": "res://assets/art/tiles/tile_sun_8.png"
 	},
 	16: {
 		"level": 16,
-		"name": "Lampu Tumbuh",
+		"name": "Grow Lamp",
 		"color": Color(0.95, 0.72, 0.38),
 		"texture": "res://assets/art/tiles/tile_sun_16.png"
 	},
 	32: {
 		"level": 32,
-		"name": "Matahari Penuh",
+		"name": "Full Sun",
 		"color": Color(0.94, 0.62, 0.28),
 		"texture": "res://assets/art/tiles/tile_sun_32.png"
 	}
@@ -248,6 +248,7 @@ const UI_TEXTURES: Dictionary = {
 	"card_weather": "res://assets/art/ui/ui_card_weather.png",
 	"panel_hud_topleft": "res://assets/art/ui/ui_panel_hud_topleft.png",
 	"panel_shelf_bottom": "res://assets/art/ui/ui_panel_shelf_bottom.png",
+	"panel_sidebar_puzzle": "res://assets/art/ui/ui_panel_sidebar_puzzle.png",
 	"title_game": "res://assets/art/ui/title_game.png"
 }
 

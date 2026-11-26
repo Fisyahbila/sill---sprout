@@ -9,7 +9,7 @@ offset_bottom = 42.0
 pivot_offset = Vector2(21, 21)
 focus_mode = 0
 mouse_default_cursor_shape = 2
-tooltip_text = "Klik untuk memungut Kelopak Jatuh (+1 Kelopak)"
+tooltip_text = "Click to collect Falling Petal (+1 Petal)"
 flat = true
 script = ExtResource("1_petal")
 

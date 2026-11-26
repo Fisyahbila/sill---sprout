@@ -20,6 +20,7 @@ const NIGHT_ICON_COLOR: Color = Color(0.60, 0.68, 0.88)
 @onready var top_left_panel: PanelContainer = $TopHUD/HUDRoot/TopLeftPanel
 @onready var hud_bg_tex: TextureRect = $TopHUD/HUDRoot/TopLeftPanel/HudBgTex
 @onready var switch_screen_button: Button = $TopHUD/HUDRoot/TopLeftPanel/Margin/VBox/SwitchScreenButton
+@onready var switch_screen_icon_rect: TextureRect = $TopHUD/HUDRoot/TopLeftPanel/Margin/VBox/SwitchScreenButton/IconRect
 @onready var cycle_icon_tex: TextureRect = $TopHUD/HUDRoot/TopLeftPanel/Margin/VBox/CycleRow/CycleIconTex
 @onready var cycle_icon: ColorRect = $TopHUD/HUDRoot/TopLeftPanel/Margin/VBox/CycleRow/CycleIcon
 @onready var cycle_phase_label: Label = $TopHUD/HUDRoot/TopLeftPanel/Margin/VBox/CycleRow/CyclePhaseLabel
@@ -31,9 +32,11 @@ const NIGHT_ICON_COLOR: Color = Color(0.60, 0.68, 0.88)
 @onready var petal_dot: ColorRect = $TopHUD/HUDRoot/TopLeftPanel/Margin/VBox/CounterRow/PetalBox/PetalDot
 @onready var petal_count_label: Label = $TopHUD/HUDRoot/TopLeftPanel/Margin/VBox/CounterRow/PetalBox/PetalCountLabel
 
+@onready var inventory_button: Button = $TopHUD/HUDRoot/TopRightColumn/ButtonsRow/InventoryButton
 @onready var shop_button: Button = $TopHUD/HUDRoot/TopRightColumn/ButtonsRow/ShopButton
 @onready var catalog_button: Button = $TopHUD/HUDRoot/TopRightColumn/ButtonsRow/CatalogButton
 @onready var settings_button: Button = $TopHUD/HUDRoot/TopRightColumn/ButtonsRow/SettingsButton
+@onready var inventory_icon_rect: TextureRect = $TopHUD/HUDRoot/TopRightColumn/ButtonsRow/InventoryButton/IconRect
 @onready var shop_icon_rect: TextureRect = $TopHUD/HUDRoot/TopRightColumn/ButtonsRow/ShopButton/IconRect
 @onready var catalog_icon_rect: TextureRect = $TopHUD/HUDRoot/TopRightColumn/ButtonsRow/CatalogButton/IconRect
 @onready var settings_icon_rect: TextureRect = $TopHUD/HUDRoot/TopRightColumn/ButtonsRow/SettingsButton/IconRect
@@ -57,11 +60,13 @@ func _ready() -> void:
 		popup.theme = cozy_theme
 	
 	_apply_hud_textures()
-	_setup_icon_button_feedback(shop_button, "Toko Pot")
-	_setup_icon_button_feedback(catalog_button, "Buku Katalog")
-	_setup_icon_button_feedback(settings_button, "Pengaturan")
+	_setup_icon_button_feedback(inventory_button, "Pots & Seedlings Rack")
+	_setup_icon_button_feedback(shop_button, "Pot Shop")
+	_setup_icon_button_feedback(catalog_button, "Plant & Pot Catalog")
+	_setup_icon_button_feedback(settings_button, "Settings")
 	
 	switch_screen_button.pressed.connect(_on_switch_screen_pressed)
+	inventory_button.pressed.connect(_on_inventory_button_pressed)
 	shop_button.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_click")
 		_show_popup(shop_popup)
@@ -119,12 +124,27 @@ func _apply_hud_textures() -> void:
 	
 	var sw_tex: Texture2D = GameDatabase.get_ui_texture("switch_screen")
 	if sw_tex != null:
-		switch_screen_button.icon = sw_tex
-		switch_screen_button.expand_icon = true
+		switch_screen_button.icon = null
+		switch_screen_icon_rect.texture = sw_tex
+		switch_screen_icon_rect.visible = true
+	
+	var sw_normal: StyleBoxFlat = COZY.make_box(COZY.BUTTON_BG, COZY.BORDER, 2, 10, 5.0)
+	sw_normal.content_margin_left = 30.0
+	sw_normal.content_margin_right = 10.0
+	var sw_hover: StyleBoxFlat = COZY.make_box(COZY.BUTTON_HOVER, COZY.BORDER, 2, 10, 5.0)
+	sw_hover.content_margin_left = 30.0
+	sw_hover.content_margin_right = 10.0
+	var sw_pressed: StyleBoxFlat = COZY.make_box(COZY.BUTTON_PRESSED, COZY.BORDER, 2, 10, 5.0)
+	sw_pressed.content_margin_left = 30.0
+	sw_pressed.content_margin_right = 10.0
+	switch_screen_button.add_theme_stylebox_override("normal", sw_normal)
+	switch_screen_button.add_theme_stylebox_override("hover", sw_hover)
+	switch_screen_button.add_theme_stylebox_override("pressed", sw_pressed)
+	switch_screen_button.add_theme_stylebox_override("hover_pressed", sw_pressed)
 	
 	# Tombol ikon visual langsung di pojok kanan atas tanpa kotak/kolom latar
 	var empty_box: StyleBoxEmpty = StyleBoxEmpty.new()
-	for btn: Button in [shop_button, catalog_button, settings_button]:
+	for btn: Button in [inventory_button, shop_button, catalog_button, settings_button]:
 		btn.text = ""
 		btn.flat = true
 		btn.add_theme_stylebox_override("normal", empty_box)
@@ -133,6 +153,7 @@ func _apply_hud_textures() -> void:
 		btn.add_theme_stylebox_override("hover_pressed", empty_box)
 		btn.add_theme_stylebox_override("focus", empty_box)
 	
+	inventory_icon_rect.texture = GameDatabase.get_ui_texture("inventory")
 	shop_icon_rect.texture = GameDatabase.get_ui_texture("shop")
 	catalog_icon_rect.texture = GameDatabase.get_ui_texture("catalog")
 	settings_icon_rect.texture = GameDatabase.get_ui_texture("settings")
@@ -179,16 +200,27 @@ func _on_switch_screen_pressed() -> void:
 	is_showing_puzzle = not is_showing_puzzle
 	_apply_screen_visibility()
 
+func _on_inventory_button_pressed() -> void:
+	AudioManager.play_sfx("ui_click")
+	if is_showing_puzzle:
+		is_showing_puzzle = false
+		_apply_screen_visibility()
+		if window_display.has_method("set_inventory_shelf_visible"):
+			window_display.call("set_inventory_shelf_visible", true)
+	else:
+		if window_display.has_method("toggle_inventory_shelf"):
+			window_display.call("toggle_inventory_shelf")
+
 func _apply_screen_visibility() -> void:
 	puzzle_2048.visible = (not is_in_main_menu) and is_showing_puzzle
 	window_display.visible = (not is_in_main_menu) and (not is_showing_puzzle)
 	if is_showing_puzzle:
-		switch_screen_button.text = "Ke Ambang Jendela"
+		switch_screen_button.text = "To Windowsill"
 	else:
-		switch_screen_button.text = "Ke Papan 2048"
+		switch_screen_button.text = "To 2048 Grid"
 
 func _on_time_phase_changed(is_day: bool) -> void:
-	cycle_phase_label.text = "Pagi" if is_day else "Malam"
+	cycle_phase_label.text = "Day" if is_day else "Night"
 	var phase_tex: Texture2D = GameDatabase.get_ui_texture("day" if is_day else "night")
 	if phase_tex != null:
 		cycle_icon_tex.texture = phase_tex
@@ -200,8 +232,8 @@ func _on_time_phase_changed(is_day: bool) -> void:
 		cycle_icon.color = DAY_ICON_COLOR if is_day else NIGHT_ICON_COLOR
 
 func _on_inventory_updated() -> void:
-	dewdrop_count_label.text = "Embun: %d" % GameState.dewdrops
-	petal_count_label.text = "Kelopak: %d" % GameState.petals
+	dewdrop_count_label.text = "Dewdrops: %d" % GameState.dewdrops
+	petal_count_label.text = "Petals: %d" % GameState.petals
 
 func _on_milestone_completed() -> void:
 	_show_popup(milestone_popup)

@@ -66,7 +66,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(0.98, 0.96, 0.9, 1)
 theme_override_font_sizes/font_size = 15
-text = "KOLEKSI LENGKAP (5/5 TANAMAN & 5/5 POT)"
+text = "COLLECTION COMPLETE (5/5 PLANTS & 5/5 POTS)"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -82,16 +82,16 @@ layout_mode = 2
 size_flags_vertical = 3
 theme_override_colors/font_color = Color(0.549, 0.427, 0.325, 1)
 theme_override_font_sizes/font_size = 14
-text = "Selamat! Anda telah merawat seluruh 5 spesies tanaman hingga mekar penuh dan mengoleksi ke-5 variasi pot di ambang jendela.
+text = "Congratulations! You have nurtured all 5 plant species to full bloom and collected all 5 pot varieties on your windowsill.
 
-Taman jendela Anda kini abadi — silakan lanjut bermain dan menata ulang pot sesuka hati!"
+Your window garden is now complete — feel free to keep playing and rearranging your pots anytime!"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
 
 [node name="CloseButton" type="Button" parent="Panel/Margin/VBox"]
-custom_minimum_size = Vector2(180, 40)
+custom_minimum_size = Vector2(180, 38)
 layout_mode = 2
 size_flags_horizontal = 4
 focus_mode = 0
-text = "Lanjut Bermain"
+text = "Continue Playing"

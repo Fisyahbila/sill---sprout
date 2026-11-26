@@ -54,7 +54,7 @@ theme_override_constants/separation = 14
 [node name="TitleLabel" type="Label" parent="Panel/Margin/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
-text = "Pengaturan Permainan"
+text = "Game Settings"
 horizontal_alignment = 1
 
 [node name="HSeparator" type="HSeparator" parent="Panel/Margin/VBox"]
@@ -68,7 +68,7 @@ theme_override_constants/separation = 12
 layout_mode = 2
 theme_override_colors/font_color = Color(0.29, 0.216, 0.157, 1)
 theme_override_font_sizes/font_size = 15
-text = "Pengaturan Audio"
+text = "Audio Settings"
 
 [node name="BGMRow" type="HBoxContainer" parent="Panel/Margin/VBox/AudioSection"]
 layout_mode = 2
@@ -77,7 +77,7 @@ theme_override_constants/separation = 12
 [node name="BGMLabel" type="Label" parent="Panel/Margin/VBox/AudioSection/BGMRow"]
 custom_minimum_size = Vector2(110, 0)
 layout_mode = 2
-text = "Volume BGM"
+text = "BGM Volume"
 
 [node name="BGMSlider" type="HSlider" parent="Panel/Margin/VBox/AudioSection/BGMRow"]
 layout_mode = 2
@@ -105,7 +105,7 @@ theme_override_constants/separation = 12
 [node name="SFXLabel" type="Label" parent="Panel/Margin/VBox/AudioSection/SFXRow"]
 custom_minimum_size = Vector2(110, 0)
 layout_mode = 2
-text = "Volume SFX"
+text = "SFX Volume"
 
 [node name="SFXSlider" type="HSlider" parent="Panel/Margin/VBox/AudioSection/SFXRow"]
 layout_mode = 2
@@ -138,13 +138,13 @@ theme_override_constants/separation = 8
 layout_mode = 2
 theme_override_colors/font_color = Color(0.62, 0.24, 0.2, 1)
 theme_override_font_sizes/font_size = 15
-text = "Data & Progres Permainan"
+text = "Game Data & Progress"
 
 [node name="ResetButton" type="Button" parent="Panel/Margin/VBox/ResetSection"]
-custom_minimum_size = Vector2(0, 38)
+custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 focus_mode = 0
-text = "Reset Keseluruhan Progres..."
+text = "Reset All Progress..."
 
 [node name="StatusLabel" type="Label" parent="Panel/Margin/VBox/ResetSection"]
 visible = false
@@ -159,16 +159,16 @@ theme_override_constants/separation = 14
 alignment = 1
 
 [node name="MainMenuButton" type="Button" parent="Panel/Margin/VBox/FooterBox"]
-custom_minimum_size = Vector2(150, 36)
+custom_minimum_size = Vector2(140, 36)
 layout_mode = 2
 focus_mode = 0
-text = "Ke Menu Utama"
+text = "Main Menu"
 
 [node name="CloseButton" type="Button" parent="Panel/Margin/VBox/FooterBox"]
-custom_minimum_size = Vector2(130, 36)
+custom_minimum_size = Vector2(140, 36)
 layout_mode = 2
 focus_mode = 0
-text = "Tutup"
+text = "Close"
 
 [node name="ConfirmOverlay" type="Control" parent="."]
 visible = false
@@ -223,13 +223,13 @@ alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.62, 0.24, 0.2, 1)
 theme_override_font_sizes/font_size = 18
-text = "Konfirmasi Reset Progres"
+text = "Confirm Progress Reset"
 horizontal_alignment = 1
 
 [node name="ConfirmDesc" type="Label" parent="ConfirmOverlay/ConfirmPanel/Margin/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
-text = "Apakah Anda yakin ingin menghapus seluruh tanaman, pot, katalog, dan papan 2048 kembali ke awal?"
+text = "Are you sure you want to reset all plants, pots, catalog entries, and 2048 boards back to the beginning?"
 horizontal_alignment = 1
 autowrap_mode = 2
 
@@ -242,10 +242,10 @@ alignment = 1
 custom_minimum_size = Vector2(140, 36)
 layout_mode = 2
 focus_mode = 0
-text = "Ya, Reset Semua"
+text = "Yes, Reset All"
 
 [node name="ConfirmNoButton" type="Button" parent="ConfirmOverlay/ConfirmPanel/Margin/VBox/ButtonsBox"]
-custom_minimum_size = Vector2(120, 36)
+custom_minimum_size = Vector2(130, 36)
 layout_mode = 2
 focus_mode = 0
-text = "Batal"
+text = "Cancel"

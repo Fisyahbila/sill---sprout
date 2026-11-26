@@ -14,7 +14,9 @@ signal slot_selected(index: int)
 const COZY := preload("res://scripts/CozyTheme.gd")
 const DEWDROP_SCENE: PackedScene = preload("res://scenes/window_display/Dewdrop.tscn")
 const PETAL_SCENE: PackedScene = preload("res://scenes/window_display/FallingPetal.tscn")
-const PLANT_AREA_SIZE: Vector2 = Vector2(106, 108)
+const PLANT_AREA_SIZE: Vector2 = Vector2(96, 96)
+const PLANT_BASE_POS_DEFAULT: Vector2 = Vector2(9.0, 60.0)
+const PLANT_BASE_POS_TEACUP: Vector2 = Vector2(5.0, 71.0)
 
 @export var slot_index: int = 0
 
@@ -44,7 +46,12 @@ var _last_stage_key: String = ""
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	info_tag.add_theme_stylebox_override("panel", COZY.make_box(Color(COZY.PANEL_BG, 0.92), COZY.BORDER, 1, 8, 2.0))
+	info_tag.add_theme_stylebox_override("panel", COZY.make_box(Color(COZY.PANEL_BG, 0.95), COZY.BORDER, 1, 10, 4.0))
+	var x_normal: StyleBoxFlat = COZY.make_box(Color("#EBDAC0"), COZY.BORDER, 1, 6, 0.0)
+	var x_hover: StyleBoxFlat = COZY.make_box(Color("#F6EADA"), COZY.BORDER, 1, 6, 0.0)
+	remove_pot_button.add_theme_stylebox_override("normal", x_normal)
+	remove_pot_button.add_theme_stylebox_override("hover", x_hover)
+	remove_pot_button.add_theme_stylebox_override("pressed", x_normal)
 	remove_pot_button.focus_mode = Control.FOCUS_NONE
 	remove_pot_button.pressed.connect(_on_remove_pot_pressed)
 	set_selected(false)
@@ -83,7 +90,7 @@ func is_plant_bloomed() -> bool:
 
 func get_plant_display_name() -> String:
 	var species_id: String = str(get_slot_state().get("plant_species", ""))
-	return str(GameDatabase.get_plant_data(species_id).get("name", "Tanaman"))
+	return str(GameDatabase.get_plant_data(species_id).get("name", "Plant"))
 
 func refresh_from_state() -> void:
 	if not is_node_ready():
@@ -106,7 +113,7 @@ func refresh_from_state() -> void:
 		drop_hint.visible = true
 		empty_pot_hint.visible = true
 		_last_stage_key = ""
-		tooltip_text = "Slot #%d kosong — drag pot dari rak ke sini" % (slot_index + 1)
+		tooltip_text = "Slot #%d empty — drag a pot from the rack here" % (slot_index + 1)
 		return
 	
 	drop_hint.visible = false
@@ -137,29 +144,34 @@ func refresh_from_state() -> void:
 	if species_id.is_empty():
 		plant_area.visible = false
 		_last_stage_key = ""
-		species_name_label.text = "Pot Siap Tanam"
-		requirement_label.text = "Drag bibit ke sini"
-		tooltip_text = "%s — drag Tanaman Siap Pindah ke pot ini" % pot_name
+		species_name_label.text = "Ready to Plant"
+		requirement_label.text = "Drag seedling here"
+		tooltip_text = "%s — drag a Ready Seedling to this pot" % pot_name
 		return
 	
 	plant_area.visible = true
+	plant_area.rotation = 0.0
+	plant_area.size = PLANT_AREA_SIZE
+	plant_area.pivot_offset = Vector2(PLANT_AREA_SIZE.x * 0.5, PLANT_AREA_SIZE.y)
+	plant_area.position = PLANT_BASE_POS_TEACUP if pot_id == "vintage_teacup" else PLANT_BASE_POS_DEFAULT
+	
 	var plant_data: Dictionary = GameDatabase.get_plant_data(species_id)
 	var plant_name: String = str(plant_data.get("name", species_id))
 	var water_needed: int = int(plant_data.get("water_needed", 1))
 	var sun_needed: int = int(plant_data.get("sun_needed", 1))
 	var base_color: Color = plant_data.get("color", Color(0.5, 0.75, 0.5))
 	
-	var stage_name: String = "Bibit"
+	var stage_name: String = "Seedling"
 	var stage_key: String = "seedling"
 	var body_size: Vector2 = Vector2(30, 34)
 	var body_color: Color = Color(0.54, 0.78, 0.52)
 	if is_bloomed:
-		stage_name = "Mekar Penuh"
+		stage_name = "Full Bloom"
 		stage_key = "bloomed"
 		body_size = Vector2(46, 64)
 		body_color = Color(0.36, 0.66, 0.40)
 	elif water_given + sun_given > 0:
-		stage_name = "Tumbuh"
+		stage_name = "Growing"
 		stage_key = "growing"
 		body_size = Vector2(38, 50)
 		body_color = Color(0.42, 0.72, 0.45)
@@ -187,10 +199,10 @@ func refresh_from_state() -> void:
 	
 	species_name_label.text = plant_name
 	if is_bloomed:
-		requirement_label.text = "Mekar Penuh"
+		requirement_label.text = "Full Bloom"
 	else:
-		requirement_label.text = "Air %d/%d · Surya %d/%d" % [water_given, water_needed, sun_given, sun_needed]
-	tooltip_text = "%s (%s) di %s\nKlik untuk memilih sebagai target perawatan" % [plant_name, stage_name, pot_name]
+		requirement_label.text = "Water %d/%d · Sun %d/%d" % [water_given, water_needed, sun_given, sun_needed]
+	tooltip_text = "%s (%s) in %s\nClick to select as care target" % [plant_name, stage_name, pot_name]
 
 func can_accept_care(care_type: String) -> bool:
 	return _can_drop_data(Vector2.ZERO, {"drag_type": care_type})

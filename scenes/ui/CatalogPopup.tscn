@@ -58,13 +58,13 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
-text = "Buku Katalog Sill & Sprout"
+text = "Sill & Sprout Catalog"
 
 [node name="ProgressSummaryLabel" type="Label" parent="Panel/Margin/VBox/HeaderBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.549, 0.427, 0.325, 1)
 theme_override_font_sizes/font_size = 14
-text = "Tanaman Mekar: 0/5  |  Koleksi Pot: 1/5"
+text = "Bloomed Plants: 0/5  |  Pot Collection: 1/5"
 
 [node name="HSeparator" type="HSeparator" parent="Panel/Margin/VBox"]
 layout_mode = 2
@@ -78,7 +78,7 @@ theme_override_constants/separation = 6
 layout_mode = 2
 theme_override_colors/font_color = Color(0.29, 0.216, 0.157, 1)
 theme_override_font_sizes/font_size = 15
-text = "5 Spesies Tanaman (Mekar Penuh)"
+text = "5 Plant Species (Full Bloom)"
 
 [node name="PlantsGrid" type="HBoxContainer" parent="Panel/Margin/VBox/PlantsSection"]
 layout_mode = 2
@@ -94,7 +94,7 @@ theme_override_constants/separation = 6
 layout_mode = 2
 theme_override_colors/font_color = Color(0.29, 0.216, 0.157, 1)
 theme_override_font_sizes/font_size = 15
-text = "5 Variasi Pot"
+text = "5 Pot Varieties"
 
 [node name="PotsGrid" type="HBoxContainer" parent="Panel/Margin/VBox/PotsSection"]
 layout_mode = 2
@@ -109,4 +109,4 @@ alignment = 1
 custom_minimum_size = Vector2(140, 36)
 layout_mode = 2
 focus_mode = 0
-text = "Tutup"
+text = "Close"

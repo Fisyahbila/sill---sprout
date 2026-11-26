@@ -36,16 +36,26 @@ static func build_theme() -> Theme:
 	t.set_stylebox("panel", "PanelContainer", panel_box)
 	
 	# Button
-	var btn_normal: StyleBoxFlat = make_box(BUTTON_BG, BORDER, 2, 8, 6.0)
-	var btn_hover: StyleBoxFlat = make_box(BUTTON_HOVER, BORDER, 2, 8, 6.0)
-	var btn_pressed: StyleBoxFlat = make_box(BUTTON_PRESSED, BORDER, 2, 8, 6.0)
-	var btn_disabled: StyleBoxFlat = make_box(BUTTON_DISABLED, Color(BORDER, 0.45), 2, 8, 6.0)
+	var btn_normal: StyleBoxFlat = make_box(BUTTON_BG, BORDER, 2, 10, 6.0)
+	btn_normal.content_margin_left = 10.0
+	btn_normal.content_margin_right = 10.0
+	var btn_hover: StyleBoxFlat = make_box(BUTTON_HOVER, BORDER, 2, 10, 6.0)
+	btn_hover.content_margin_left = 10.0
+	btn_hover.content_margin_right = 10.0
+	var btn_pressed: StyleBoxFlat = make_box(BUTTON_PRESSED, BORDER, 2, 10, 6.0)
+	btn_pressed.content_margin_left = 10.0
+	btn_pressed.content_margin_right = 10.0
+	var btn_disabled: StyleBoxFlat = make_box(BUTTON_DISABLED, Color(BORDER, 0.45), 2, 10, 6.0)
+	btn_disabled.content_margin_left = 10.0
+	btn_disabled.content_margin_right = 10.0
 	t.set_stylebox("normal", "Button", btn_normal)
 	t.set_stylebox("hover", "Button", btn_hover)
 	t.set_stylebox("pressed", "Button", btn_pressed)
 	t.set_stylebox("hover_pressed", "Button", btn_pressed)
 	t.set_stylebox("disabled", "Button", btn_disabled)
 	t.set_stylebox("focus", "Button", StyleBoxEmpty.new())
+	t.set_constant("h_separation", "Button", 8)
+	t.set_constant("icon_max_width", "Button", 22)
 	for color_name: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
 		t.set_color(color_name, "Button", TEXT)
 		t.set_color(color_name, "CheckButton", TEXT)

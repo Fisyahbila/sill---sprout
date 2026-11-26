@@ -58,13 +58,13 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
-text = "Toko Pot Ambang Jendela"
+text = "Windowsill Pot Shop"
 
 [node name="PetalsBalanceLabel" type="Label" parent="Panel/Margin/VBox/HeaderBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.549, 0.427, 0.325, 1)
 theme_override_font_sizes/font_size = 16
-text = "Kelopak Jatuh Anda: 0"
+text = "Falling Petals: 0"
 horizontal_alignment = 2
 
 [node name="HSeparator" type="HSeparator" parent="Panel/Margin/VBox"]
@@ -84,7 +84,7 @@ layout_mode = 2
 alignment = 1
 
 [node name="CloseButton" type="Button" parent="Panel/Margin/VBox/FooterBox"]
-custom_minimum_size = Vector2(140, 38)
+custom_minimum_size = Vector2(140, 36)
 layout_mode = 2
 focus_mode = 0
-text = "Tutup"
+text = "Close"

@@ -112,7 +112,7 @@ func _refresh_catalog_ui() -> void:
 	var unlocked_pot_count: int = GameState.unlocked_pots.size()
 	var total_pot_count: int = GameDatabase.POT_ORDER.size()
 	
-	progress_summary_label.text = "Tanaman Mekar: %d/%d  |  Koleksi Pot: %d/%d" % [
+	progress_summary_label.text = "Bloomed Plants: %d/%d  |  Pot Collection: %d/%d" % [
 		unlocked_plant_count, total_plant_count, unlocked_pot_count, total_pot_count
 	]
 	
@@ -133,11 +133,11 @@ func _refresh_catalog_ui() -> void:
 		if is_unlocked:
 			swatch.color = Color(1, 1, 1, 0) if plant_tex != null else p_data.get("color", Color(0.5, 0.75, 0.5))
 			icon_rect.modulate = Color(1, 1, 1, 1)
-			badge.text = "" if plant_tex != null else "MEKAR"
+			badge.text = "" if plant_tex != null else "BLOOMED"
 			badge.add_theme_color_override("font_color", TEXT_DARK)
 			name_lbl.text = str(p_data.get("name", species_id))
 			name_lbl.add_theme_color_override("font_color", TEXT_DARK)
-			detail_lbl.text = "Air: %d | Surya: %d\n%s" % [
+			detail_lbl.text = "Water: %d | Sun: %d\n%s" % [
 				int(p_data.get("water_needed", 1)),
 				int(p_data.get("sun_needed", 1)),
 				str(p_data.get("description", ""))
@@ -148,9 +148,9 @@ func _refresh_catalog_ui() -> void:
 			icon_rect.modulate = Color(0.12, 0.10, 0.08, 0.92)
 			badge.text = "???"
 			badge.add_theme_color_override("font_color", Color("#FAF3E6"))
-			name_lbl.text = "Spesies Terkunci"
+			name_lbl.text = "Locked Species"
 			name_lbl.add_theme_color_override("font_color", TEXT_MUTED)
-			detail_lbl.text = "Rawat tanaman hingga mekar penuh untuk membuka"
+			detail_lbl.text = "Care for this plant until full bloom to unlock"
 			detail_lbl.add_theme_color_override("font_color", TEXT_MUTED)
 	
 	for pot_id: String in GameDatabase.POT_ORDER:
@@ -170,22 +170,22 @@ func _refresh_catalog_ui() -> void:
 		if is_unlocked:
 			swatch.color = Color(1, 1, 1, 0) if pot_tex != null else pot_data.get("color", Color(0.78, 0.45, 0.33))
 			icon_rect.modulate = Color(1, 1, 1, 1)
-			badge.text = "" if pot_tex != null else "TERBUKA"
+			badge.text = "" if pot_tex != null else "UNLOCKED"
 			badge.add_theme_color_override("font_color", TEXT_DARK)
 			name_lbl.text = str(pot_data.get("name", pot_id))
 			name_lbl.add_theme_color_override("font_color", TEXT_DARK)
 			var price: int = int(pot_data.get("price", 0))
 			if price <= 0:
-				detail_lbl.text = "Pot Awal Gratis\n(%s)" % str(pot_data.get("description", ""))
+				detail_lbl.text = "Free Starter Pot\n(%s)" % str(pot_data.get("description", ""))
 			else:
-				detail_lbl.text = "Harga: %d Kelopak\n(%s)" % [price, str(pot_data.get("description", ""))]
+				detail_lbl.text = "Price: %d Petals\n(%s)" % [price, str(pot_data.get("description", ""))]
 			detail_lbl.add_theme_color_override("font_color", TEXT_MUTED)
 		else:
 			swatch.color = Color(0.2, 0.18, 0.16, 0.18) if pot_tex != null else SILHOUETTE_COLOR
 			icon_rect.modulate = Color(0.12, 0.10, 0.08, 0.92)
 			badge.text = "???"
 			badge.add_theme_color_override("font_color", Color("#FAF3E6"))
-			name_lbl.text = "Pot Terkunci"
+			name_lbl.text = "Locked Pot"
 			name_lbl.add_theme_color_override("font_color", TEXT_MUTED)
-			detail_lbl.text = "Beli di Toko Pot untuk membuka"
+			detail_lbl.text = "Purchase in the Pot Shop to unlock"
 			detail_lbl.add_theme_color_override("font_color", TEXT_MUTED)

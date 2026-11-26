@@ -49,28 +49,28 @@ mouse_filter = 2
 
 [node name="TopLeftPanel" type="PanelContainer" parent="TopHUD/HUDRoot"]
 layout_mode = 1
-offset_left = 18.0
+offset_left = 20.0
 offset_top = 16.0
-offset_right = 294.0
-offset_bottom = 168.0
+offset_right = 285.0
+offset_bottom = 191.0
 
 [node name="HudBgTex" type="TextureRect" parent="TopHUD/HUDRoot/TopLeftPanel"]
 visible = false
 layout_mode = 2
 mouse_filter = 2
 expand_mode = 1
-stretch_mode = 6
+stretch_mode = 5
 
 [node name="Margin" type="MarginContainer" parent="TopHUD/HUDRoot/TopLeftPanel"]
 layout_mode = 2
-theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 18
-theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 18
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 20
 
 [node name="VBox" type="VBoxContainer" parent="TopHUD/HUDRoot/TopLeftPanel/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 12
 alignment = 1
 
 [node name="CycleRow" type="HBoxContainer" parent="TopHUD/HUDRoot/TopLeftPanel/Margin/VBox"]
@@ -95,10 +95,10 @@ mouse_filter = 2
 color = Color(0.98, 0.8, 0.36, 1)
 
 [node name="CyclePhaseLabel" type="Label" parent="TopHUD/HUDRoot/TopLeftPanel/Margin/VBox/CycleRow"]
-custom_minimum_size = Vector2(48, 0)
+custom_minimum_size = Vector2(46, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 14
-text = "Pagi"
+theme_override_font_sizes/font_size = 13
+text = "Day"
 vertical_alignment = 1
 
 [node name="CycleProgressBar" type="ProgressBar" parent="TopHUD/HUDRoot/TopLeftPanel/Margin/VBox/CycleRow"]
@@ -110,25 +110,42 @@ mouse_filter = 2
 show_percentage = false
 
 [node name="SwitchScreenButton" type="Button" parent="TopHUD/HUDRoot/TopLeftPanel/Margin/VBox"]
-custom_minimum_size = Vector2(0, 34)
+custom_minimum_size = Vector2(184, 35)
 layout_mode = 2
+size_flags_horizontal = 4
 focus_mode = 0
 theme_override_font_sizes/font_size = 13
-text = "Ke Papan 2048"
+text = "To 2048 Grid"
+alignment = 1
+
+[node name="IconRect" type="TextureRect" parent="TopHUD/HUDRoot/TopLeftPanel/Margin/VBox/SwitchScreenButton"]
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 10.0
+offset_top = -10.0
+offset_right = 30.0
+offset_bottom = 10.0
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
 
 [node name="CounterRow" type="HBoxContainer" parent="TopHUD/HUDRoot/TopLeftPanel/Margin/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 8
 alignment = 1
 
 [node name="DewdropBox" type="HBoxContainer" parent="TopHUD/HUDRoot/TopLeftPanel/Margin/VBox/CounterRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 5
+theme_override_constants/separation = 4
 
 [node name="DewdropIconTex" type="TextureRect" parent="TopHUD/HUDRoot/TopLeftPanel/Margin/VBox/CounterRow/DewdropBox"]
 visible = false
-custom_minimum_size = Vector2(20, 20)
+custom_minimum_size = Vector2(18, 18)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -145,16 +162,16 @@ color = Color(0.55, 0.82, 0.94, 1)
 [node name="DewdropCountLabel" type="Label" parent="TopHUD/HUDRoot/TopLeftPanel/Margin/VBox/CounterRow/DewdropBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
-text = "Embun: 0"
+text = "Dewdrops: 0"
 
 [node name="PetalBox" type="HBoxContainer" parent="TopHUD/HUDRoot/TopLeftPanel/Margin/VBox/CounterRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 5
+theme_override_constants/separation = 4
 
 [node name="PetalIconTex" type="TextureRect" parent="TopHUD/HUDRoot/TopLeftPanel/Margin/VBox/CounterRow/PetalBox"]
 visible = false
-custom_minimum_size = Vector2(20, 20)
+custom_minimum_size = Vector2(18, 18)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -171,14 +188,14 @@ color = Color(0.95, 0.68, 0.78, 1)
 [node name="PetalCountLabel" type="Label" parent="TopHUD/HUDRoot/TopLeftPanel/Margin/VBox/CounterRow/PetalBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
-text = "Kelopak: 0"
+text = "Petals: 0"
 
 [node name="TopRightColumn" type="VBoxContainer" parent="TopHUD/HUDRoot"]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -224.0
+offset_left = -294.0
 offset_top = 16.0
 offset_right = -18.0
 offset_bottom = 104.0
@@ -192,12 +209,31 @@ mouse_filter = 2
 theme_override_constants/separation = 12
 alignment = 2
 
+[node name="InventoryButton" type="Button" parent="TopHUD/HUDRoot/TopRightColumn/ButtonsRow"]
+custom_minimum_size = Vector2(58, 58)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+tooltip_text = "Pots & Seedlings Rack"
+flat = true
+
+[node name="IconRect" type="TextureRect" parent="TopHUD/HUDRoot/TopRightColumn/ButtonsRow/InventoryButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
 [node name="ShopButton" type="Button" parent="TopHUD/HUDRoot/TopRightColumn/ButtonsRow"]
 custom_minimum_size = Vector2(58, 58)
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
-tooltip_text = "Toko Pot"
+tooltip_text = "Pot Shop"
 flat = true
 
 [node name="IconRect" type="TextureRect" parent="TopHUD/HUDRoot/TopRightColumn/ButtonsRow/ShopButton"]
@@ -216,7 +252,7 @@ custom_minimum_size = Vector2(58, 58)
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
-tooltip_text = "Buku Katalog"
+tooltip_text = "Plant & Pot Catalog"
 flat = true
 
 [node name="IconRect" type="TextureRect" parent="TopHUD/HUDRoot/TopRightColumn/ButtonsRow/CatalogButton"]
@@ -235,7 +271,7 @@ custom_minimum_size = Vector2(58, 58)
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
-tooltip_text = "Pengaturan"
+tooltip_text = "Settings"
 flat = true
 
 [node name="IconRect" type="TextureRect" parent="TopHUD/HUDRoot/TopRightColumn/ButtonsRow/SettingsButton"]

@@ -22,8 +22,8 @@ const PETAL_CHECK_INTERVAL_MAX: float = 55.0
 const PLANT_DEWDROP_SPAWN_CHANCE: float = 0.50
 const DEWDROP_EXPIRE_PROGRESS: float = 0.50
 
-const RACK_TOKEN_SIZE: Vector2 = Vector2(88, 76)
-const CARE_TOKEN_SIZE: Vector2 = Vector2(114, 108)
+const RACK_TOKEN_SIZE: Vector2 = Vector2(124, 68)
+const CARE_TOKEN_SIZE: Vector2 = Vector2(136, 156)
 
 @onready var sky_fallback_rect: ColorRect = $SkyFallbackRect
 @onready var sky_day_tex: TextureRect = $SkyDayTex
@@ -33,14 +33,16 @@ const CARE_TOKEN_SIZE: Vector2 = Vector2(114, 108)
 @onready var glass_dewdrop_anchor: Control = $GlassDewdropAnchor
 
 @onready var slots_container: HBoxContainer = $SillSlots
+@onready var care_left: Control = $CareLeft
+@onready var care_right: Control = $CareRight
 @onready var water_anchor: Control = $CareLeft/WaterAnchor
 @onready var sun_anchor: Control = $CareRight/SunAnchor
 
 @onready var inventory_shelf: PanelContainer = $InventoryShelf
 @onready var shelf_bg_tex: TextureRect = $InventoryShelf/ShelfBgTex
 @onready var shelf_icon_tex: TextureRect = $InventoryShelf/Margin/VBox/HeaderRow/ShelfIconTex
-@onready var pots_token_box: HBoxContainer = $InventoryShelf/Margin/VBox/TokensRow/PotsTokenBox
-@onready var seedling_token_box: HBoxContainer = $InventoryShelf/Margin/VBox/TokensRow/SeedlingTokenBox
+@onready var pots_token_box: HBoxContainer = $InventoryShelf/Margin/VBox/TokensRow/PotsCompartment/PotsTokenBox
+@onready var seedling_token_box: HBoxContainer = $InventoryShelf/Margin/VBox/TokensRow/SeedlingCompartment/SeedlingTokenBox
 @onready var feedback_label: Label = $InventoryShelf/Margin/VBox/HeaderRow/FeedbackLabel
 
 var pot_slots: Array[Node] = []
@@ -57,6 +59,7 @@ var _dewdrops_expired_this_morning: bool = false
 
 func _ready() -> void:
 	_setup_environment_textures()
+	inventory_shelf.visible = false
 	
 	pot_slots.clear()
 	for child: Node in slots_container.get_children():
@@ -76,6 +79,7 @@ func _ready() -> void:
 	_apply_environment_phase(GameState.is_day, false)
 	_on_inventory_updated()
 	_on_window_slots_updated()
+	_set_selected_slot(-1)
 	
 	if GameState.is_day and GameState.get_phase_progress() < DEWDROP_EXPIRE_PROGRESS:
 		_spawn_morning_dewdrops()
@@ -113,6 +117,18 @@ func _setup_environment_textures() -> void:
 	if inv_icon != null:
 		shelf_icon_tex.texture = inv_icon
 		shelf_icon_tex.visible = true
+
+func toggle_inventory_shelf() -> void:
+	inventory_shelf.visible = not inventory_shelf.visible
+
+func set_inventory_shelf_visible(v: bool) -> void:
+	inventory_shelf.visible = v
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed and selected_slot_index != -1:
+			_set_selected_slot(-1)
 
 func _input(event: InputEvent) -> void:
 	if not is_visible_in_tree():
@@ -158,33 +174,49 @@ func _build_drag_tokens() -> void:
 		var pot_tex: Texture2D = GameDatabase.get_pot_texture(pot_id)
 		var token: Panel = _create_token(pots_token_box, RACK_TOKEN_SIZE, false)
 		token.call("configure_token", "pot", str(p_data.get("name", pot_id)), p_data.get("color", Color(0.78, 0.45, 0.33)), pot_id, "", pot_tex)
-		token.tooltip_text = "%s — drag ke slot kosong di ambang jendela" % str(p_data.get("name", pot_id))
+		token.tooltip_text = "%s — drag to an empty slot on the windowsill" % str(p_data.get("name", pot_id))
 		pot_tokens[pot_id] = token
 	
 	var seedling_tex: Texture2D = GameDatabase.get_tile_texture("nursery", 64)
 	seedling_token = _create_token(seedling_token_box, RACK_TOKEN_SIZE, false)
-	seedling_token.call("configure_token", "seedling", "Bibit Siap Pindah", Color(0.45, 0.74, 0.48), "", "", seedling_tex)
-	seedling_token.tooltip_text = "Tanaman Siap Pindah — drag ke pot kosong (spesies acak)"
+	seedling_token.call("configure_token", "seedling", "Ready Seedling", Color(0.45, 0.74, 0.48), "", "", seedling_tex)
+	seedling_token.tooltip_text = "Ready Seedling — drag to an empty pot (random species)"
 	
 	# Elemen perawatan melayang di sisi kiri & kanan jendela
 	var water_tex: Texture2D = GameDatabase.get_tile_texture("water", 32)
 	water_token = _create_token(water_anchor, CARE_TOKEN_SIZE, true)
-	water_token.call("configure_token", "water", "Awan Hujan", Color(0.56, 0.76, 0.92), "", "+1 Air", water_tex)
-	water_token.tooltip_text = "Drag ke tanaman, atau klik untuk memberi +1 Air ke tanaman terpilih"
+	water_token.call("configure_token", "water", "Rain Cloud", Color(0.56, 0.76, 0.92), "", "+1 Water", water_tex)
+	water_token.tooltip_text = "Drag to a plant, or click to give +1 Water to the selected plant"
 	water_token.connect("quick_used", _on_care_quick_used)
 	
 	var sun_tex: Texture2D = GameDatabase.get_tile_texture("sun", 32)
 	sun_token = _create_token(sun_anchor, CARE_TOKEN_SIZE, true)
-	sun_token.call("configure_token", "sun", "Matahari Penuh", Color(0.97, 0.80, 0.42), "", "+1 Surya", sun_tex)
-	sun_token.tooltip_text = "Drag ke tanaman, atau klik untuk memberi +1 Surya ke tanaman terpilih"
+	sun_token.call("configure_token", "sun", "Full Sun", Color(0.97, 0.80, 0.42), "", "+1 Sun", sun_tex)
+	sun_token.tooltip_text = "Drag to a plant, or click to give +1 Sun to the selected plant"
 	sun_token.connect("quick_used", _on_care_quick_used)
 
 func _on_inventory_updated() -> void:
+	var visible_pot_ids: Array[String] = []
+	for pot_id: String in GameDatabase.POT_ORDER:
+		var count: int = int(GameState.owned_pots.get(pot_id, 0))
+		if (count > 0) or GameState.unlocked_pots.has(pot_id):
+			visible_pot_ids.append(pot_id)
+	
+	# Sesuaikan lebar kartu pot secara dinamis di dalam kompartemen kiri (lebar area ~270px)
+	var pot_card_w: float = 116.0
+	if visible_pot_ids.size() == 3:
+		pot_card_w = 84.0
+	elif visible_pot_ids.size() == 4:
+		pot_card_w = 63.0
+	elif visible_pot_ids.size() >= 5:
+		pot_card_w = 50.0
+	
 	for pot_id: String in pot_tokens.keys():
 		var token: Panel = pot_tokens[pot_id]
 		var count: int = int(GameState.owned_pots.get(pot_id, 0))
+		token.call("set_card_width", pot_card_w)
 		token.call("set_count", count)
-		token.visible = (count > 0) or GameState.unlocked_pots.has(pot_id)
+		token.visible = visible_pot_ids.has(pot_id)
 	
 	if seedling_token != null:
 		seedling_token.call("set_count", GameState.seedlings_ready)
@@ -200,6 +232,7 @@ func _on_window_slots_updated() -> void:
 	if selected_slot_index >= 0 and selected_slot_index < pot_slots.size():
 		if not bool(pot_slots[selected_slot_index].call("has_healthy_plant")):
 			_set_selected_slot(-1)
+	_update_care_cards_visibility()
 
 func _on_slot_selected(index: int) -> void:
 	if index < 0 or index >= pot_slots.size():
@@ -213,9 +246,19 @@ func _set_selected_slot(index: int) -> void:
 	selected_slot_index = index
 	for i in range(pot_slots.size()):
 		pot_slots[i].call("set_selected", i == selected_slot_index)
+	_update_care_cards_visibility()
+
+func _update_care_cards_visibility() -> void:
+	var has_selected_plant: bool = false
+	if selected_slot_index >= 0 and selected_slot_index < pot_slots.size():
+		has_selected_plant = bool(pot_slots[selected_slot_index].call("has_healthy_plant"))
+	if care_left != null:
+		care_left.visible = has_selected_plant
+	if care_right != null:
+		care_right.visible = has_selected_plant
 
 func _on_care_quick_used(care_type: String) -> void:
-	var care_name: String = "Air" if care_type == "water" else "Surya"
+	var care_name: String = "Water" if care_type == "water" else "Sun"
 	var target: Node = null
 	
 	if selected_slot_index >= 0 and selected_slot_index < pot_slots.size():
@@ -229,14 +272,14 @@ func _on_care_quick_used(care_type: String) -> void:
 				break
 	
 	if target == null:
-		feedback_label.text = "Tidak ada tanaman yang butuh %s saat ini." % care_name
+		feedback_label.text = "No plant currently needs %s." % care_name
 		return
 	
 	var plant_name: String = str(target.call("get_plant_display_name"))
 	var target_index: int = int(target.get("slot_index"))
 	if bool(target.call("apply_care", care_type)):
 		_set_selected_slot(target_index)
-		feedback_label.text = "+1 %s untuk %s (Slot #%d)" % [care_name, plant_name, target_index + 1]
+		feedback_label.text = "+1 %s for %s (Slot #%d)" % [care_name, plant_name, target_index + 1]
 
 func _on_time_phase_changed(is_day: bool) -> void:
 	_apply_environment_phase(is_day, true)

@@ -169,9 +169,9 @@ res://
 * **Home Screen (`MainMenu.tscn` & `MainMenu.gd`):**
   * Menampilkan latar penuh `bg_home_screen.png` (`1280x720`), logo judul transparan `title_game.png` dengan animasi *floating* lembut, serta 2 tombol utama: **`START`** dan **`SETTINGS`**.
 * **Polish Tata Letak & Visual In-Game:**
-  * **Window 1 (`Puzzle2048` & `Tile`):** Menggunakan latar `bg_puzzle_desk.png`, panel ringkas tanpa teks penjelasan berlebih, dan kotak `Tile.tscn` yang menampilkan murni art sprite (`2`–`64` / `2`–`32`) tanpa teks nama di atas tile.
-  * **Window 2 (`WindowDisplay` & `PotSlot`):** Tanaman (`PlantArea`, `z_index = 2`) di-*bring to front* di depan pot (`PotArea`), 5 `PotSlot` berjajar presisi di atas garis ambang jendela, elemen perawatan **Awan Hujan** & **Matahari Penuh** melayang di sisi kiri dan kanan jendela dengan kartu `ui_card_weather.png`, serta rak inventori bawah memakai `ui_panel_shelf_bottom.png`.
-  * **TopHUD:** Panel kiri atas memakai `ui_panel_hud_topleft.png`, sedangkan tombol Shop, Katalog (Logbook), dan Settings di pojok kanan atas langsung menampilkan ikon visual (`icon_shop.png`, `icon_catalog.png`, `icon_settings.png`) tanpa bingkai/kolom latar.
+  * **Window 1 (`Puzzle2048` & `Tile`):** Menggunakan latar `bg_puzzle_desk.png`, panel sidebar kiri (`ui_panel_sidebar_puzzle.png`, `265x470 px`) tersusun tepat di bawah panel HUD kiri atas (`ui_panel_hud_topleft.png`, `265x175 px`) dalam satu kolom kiri yang sejajar dengan tinggi grid 5x5, tombol simetris (`184x35 px`) dengan ikon `20x20 px` (`Keep Aspect Centered`), dan kotak `Tile.tscn` menampilkan murni art sprite (`2`–`64` / `2`–`32`).
+  * **Window 2 (`WindowDisplay` & `PotSlot`):** Tanaman (`PlantArea`, `z_index = 2`, `rotation = 0.0`) bertumpu tepat di atas bibir (*rim*) pot secara lurus ke tengah dengan skala proporsional per tahap tumbuh (Stage 1, Stage 2, Full Bloom) dan sela-sela ranting/gagang yang telah dibersihkan dari sisa latar belakang putih tertutup; 5 `PotSlot` menapak pas di atas bidang kayu ambang jendela (`window_frame.png`); kartu cuaca **Rain Cloud** & **Full Sun** (`ui_card_weather.png`) otomatis muncul saat tanaman di dalam pot diklik/dipilih; serta rak inventori bawah (`ui_panel_shelf_bottom.png`, `660x118 px`) muncul saat tombol ikon **Inventory** di kanan atas diklik.
+  * **TopHUD & Translasi Bahasa Inggris:** Seluruh teks antarmuka in-game telah diterjemahkan ke Bahasa Inggris yang konsisten, sementara barisan kanan atas menampilkan 4 tombol ikon visual langsung (`icon_inventory.png`, `icon_shop.png`, `icon_catalog.png`, `icon_settings.png`) tanpa bingkai/kolom latar.
 
 ---
 
@@ -355,4 +355,176 @@ Perbaikan: pada panel settings, hapus teks "file simpanan otomatis...." dalam ar
 ### Prompt 18 (Step 415 — `2026-11-25T14:37:31+07:00`)
 ```text
 buat commit baru di github lalu masukkan percakapan terbaru ke readme
+```
+
+### Prompt 19 (Step 438 — `2026-11-27T02:01:07+07:00`)
+```text
+Perbaiki tampilan UI dan pemasangan aset UI box pada proyek Godot "Sill & Sprout" (viewport 1280x720) agar masalah terpotongnya teks, badge, dan tata letak pada panel/kartu berikut selesai tanpa mengubah logika gameplay, sinyal di GameState.gd, atau SaveManager.gd:
+
+1. RESIZE & INTEGRASI ASET UI BOX KE res://assets/art/ui/:
+- Jika file UI box berikut tersedia di folder sumber D:\Kuliah\Semester 5\Generative AI\Sill & Sprout\Art (atau sudah ada di res://assets/art/ui/), bersihkan background putihnya menjadi transparan dan resize ke ukuran eksak:
+  - ui_panel_shelf_bottom.png -> 720x150 px
+  - ui_card_weather.png -> 136x156 px
+  - ui_panel_hud_topleft.png -> 260x175 px
+  - ui_panel_sidebar_puzzle.png -> 290x560 px
+- Gunakan NinePatchRect (dengan patch margin yang menjaga sudut/border watercolor tetap tajam) atau TextureRect yang sesuai agar ukuran panel tidak mendistorsi garis tepi.
+
+2. PERBAIKAN RAK POT & BIBIT DI BAWAH (ui_panel_shelf_bottom / WindowDisplay.tscn):
+- Atur ukuran panel rak bawah agar proporsional (sekitar 720x150 px di bawah garis ambang jendela, X: 280..1000, Y: 550..700).
+- Perlebar slot item di dalam rak (misalnya lebar minimal 116-128 px per kartu) dan atur label nama item ("Pot Terakota Klasik", "Bibit Siap Pindah") dengan font_size yang pas (sekitar 11-12 px) serta autowrap / margin kiri-kanan agar teks tidak pernah terpotong ("ot Terakota Klasi" -> harus penuh "Pot Terakota Klasik").
+- Posisikan badge jumlah stok (termasuk saat bernilai 0) di sudut kanan atas kartu dengan warna kontras yang tetap jelas terbaca, dan beri jarak (separation) yang cukup di kiri-kanan garis pemisah tengah agar tidak menempel ke kartu.
+
+3. PERBAIKAN KARTU MENGAMBANG AWAN HUJAN & MATAHARI (ui_card_weather / WindowDisplay.tscn):
+- Gunakan ukuran sekitar 136x156 px untuk kartu "Awan Hujan (+1 Air)" dan "Matahari Penuh (+1 Surya)" di sisi kiri dan kanan jendela.
+- Beri padding horizontal di dalam kartu agar teks seperti "Matahari Penuh" tidak menyentuh garis border kiri/kanan, serta tempatkan ikon, label, badge stok, dan teks aksi ("Drag / klik") secara sejajar dan rapi.
+
+4. PERBAIKAN PANEL KIRI ATAS & SIDEBAR WINDOW 1:
+- Pasang ui_panel_hud_topleft.png (sekitar 260x175 px) di pojok kiri atas dengan padding dalam yang rapi untuk indikator siklus Pagi/Malam + progress bar, tombol pindah layar, dan counter Embun & Kelopak.
+- Pasang ui_panel_sidebar_puzzle.png (sekitar 290x560 px) di sisi kiri papan 2048 pada Puzzle2048.tscn dengan jarak antar-bagian yang seimbang.
+
+Setelah selesai, laporkan file/scene yang diubah dan verifikasi bahwa tidak ada error atau warning pada scene/script.
+```
+
+### Prompt 20 (Step 479 — `2026-11-27T02:15:28+07:00`)
+```text
+Perbaiki detail tata letak, margin/padding dalam, dan proporsi elemen UI pada proyek Godot "Sill & Sprout" (viewport 1280x720) berdasarkan hasil screenshot terbaru tanpa mengubah logika gameplay, sinyal di GameState.gd, atau SaveManager.gd:
+
+1. RAK POT & BIBIT DI BAWAH (WindowDisplay.tscn):
+- Beri margin/padding dalam yang cukup di sisi kiri, kanan, atas, dan bawah di dalam panel rak bawah agar teks "Rak Pot & Bibit — drag ke ambang jendela" di kiri atas dan "Klik tanaman untuk memilihnya." di kanan atas berada sepenuhnya di dalam area panel dan tidak menyentuh atau menembus garis border panel.
+- Atur jarak (separation) yang rapi di kiri dan kanan garis pemisah tengah antara bagian Pot dan bagian Bibit Siap Pindah, serta pastikan badge jumlah stok (termasuk angka 0) menempel rapi di dalam/di pojok kartu tanpa terpotong atau menumpuk berantakan.
+
+2. KARTU CUACA & PILL STATUS TANAMAN (WindowDisplay.tscn):
+- Pada kartu "Awan Hujan (+1 Air)" dan "Matahari Penuh (+1 Surya)" di sisi kiri dan kanan jendela, pastikan teks, ikon, dan badge angka stok berada di dalam area kartu dengan jarak yang seimbang dari garis pinggir.
+- Pada pill status di atas setiap tanaman (seperti "Anggrek Bulan Mini / Air 3/3 · Surya 0/1"), sesuaikan ukuran/padding atau font_size agar teks tidak mepet ke tepi pill dan tidak menabrak tanaman di bawahnya maupun tombol "x".
+
+3. PANEL SAMPING KIRI WINDOW 1 (Puzzle2048.tscn):
+- Sesuaikan tinggi/posisi panel samping kiri ("Mode Papan", "Hasil Panen", "Booster") agar proporsional dan selaras dengan tinggi grid 5x5 di sebelah kanannya tanpa terlihat terlalu memanjang ke atas/bawah.
+- Pastikan tombol mode yang sedang aktif ("Mode Pembibitan") maupun yang tidak aktif ("Mode Siklus Cuaca") memiliki kontras teks yang jelas dan mudah dibaca.
+
+4. VERIFIKASI:
+- Pastikan seluruh aset di res://assets/art/ dan res://assets/audio/, drag-and-drop, siklus Pagi/Malam, serta Auto-Save/Load tetap berfungsi normal tanpa error atau warning pada script/scene.
+```
+
+### Prompt 21 (Step 504 — `2026-11-27T02:24:15+07:00`)
+```text
+Pada proyek Godot "Sill & Sprout" (viewport 1280x720), pindahkan dan sesuaikan tata letak panel samping kiri di Window 1 (Puzzle2048.tscn) agar berada di bawah box ganti window / HUD kiri atas dalam satu kolom kiri yang rapi, sejajar dengan tinggi grid 5x5 di sebelah kanan, tanpa mengubah logika gameplay, sinyal di GameState.gd, atau SaveManager.gd:
+
+1. POSISI & TINGGI PANEL SAMPING KIRI (DI BAWAH BOX GANTI WINDOW):
+- Pertahankan box siklus waktu (Pagi/Malam + progress bar), tombol ganti window ("Ke Ambang Jendela"), dan counter Embun & Kelopak di pojok kiri atas (sekitar X: 20..285, Y: 16..195).
+- Pindahkan panel samping kiri ("Mode Papan", "Hasil Panen", "Booster") tepat di bawah box tersebut (mulai sekitar Y: 205..675, lebar sekitar 265..290 px) sehingga batas bawahnya sejajar rapi dengan bagian bawah grid 5x5 di sebelah kanan.
+- Jika memakai tekstur ui_panel_sidebar_puzzle.png, atur patch margin / ukuran node agar tinggi panel pas menempati ruang di bawah box ganti window tanpa terlihat terlalu panjang/menjuntai melewati batas bawah grid 5x5.
+
+2. KERAPIAN ISI DI DALAM PANEL SAMPING KIRI:
+- Sesuaikan spasi vertikal antar-bagian ("Mode Papan", "Hasil Panen", dan "Booster") agar muat nyaman di tinggi yang lebih ringkas tanpa terpotong atau berdesakan.
+- Pertahankan kejelasan kontras tombol mode ("Mode Pembibitan" / "Mode Siklus Cuaca"), daftar stok panen, dan tombol "Gunakan Dewdrop (-1)".
+
+3. VERIFIKASI:
+- Pastikan posisi grid 5x5 di sisi kanan tetap seimbang dan tidak ada error atau warning pada scene maupun script.
+```
+
+### Prompt 22 (Step 512 — `2026-11-27T02:33:37+07:00`)
+```text
+Pada proyek Godot "Sill & Sprout" (viewport 1280x720), perbaiki ukuran tombol yang kurang proporsional di panel kiri serta ubah seluruh teks antarmuka / in-game UI menjadi Bahasa Inggris yang rapi dan konsisten, tanpa mengubah logika gameplay, sinyal di GameState.gd, atau SaveManager.gd:
+
+1. PERBAIKI UKURAN & TATA LETAK TOMBOL YANG KURANG SESUAI:
+- Pada tombol Switch-Screen di panel kiri atas ("Ke Ambang Jendela" -> "To Windowsill" / "To 2048 Board"):
+  - Perbaiki ukuran dan alignment ikon di sisi kiri tombol agar tidak terpotong, mepet ke tepi, atau bertumpuk dengan teks. Beri ukuran ikon yang proporsional (sekitar 20x20 - 24x24 px), margin/padding kiri-kanan yang seimbang, dan tinggi tombol yang nyaman diklik.
+- Pada tombol pilihan mode di panel samping kiri ("Mode Pembibitan" -> "Nursery Mode", "Mode Siklus Cuaca" -> "Weather Mode"):
+  - Samakan ukuran tinggi tombol, ukuran ikon kecil di kiri, serta jarak/padding antara ikon dan label teks agar kedua tombol terlihat simetris dan proporsional.
+- Pastikan juga tombol aksi lain (seperti tombol Booster Dewdrop, tombol tutup/reset di popup, dan tombol di Main Menu jika ada) memiliki ukuran, padding, dan alignment teks/ikon yang seragam.
+
+2. TRANSLASI SELURUH TEKS IN-GAME KE BAHASA INGGRIS:
+- Terjemahkan seluruh label, tombol, status, notifikasi/overlay, dan popup di seluruh scene & script UI ke Bahasa Inggris yang natural dan konsisten dengan istilah game:
+  - Siklus waktu: "Pagi" -> "Day", "Malam" -> "Night"
+  - Resource: "Embun" / "Embun Pagi" -> "Dewdrop" / "Morning Dew", "Kelopak" / "Kelopak Jatuh" -> "Petals" / "Falling Petals"
+  - Navigasi layar: "Ke Ambang Jendela" -> "To Windowsill", "Ke Papan 2048" -> "To 2048 Grid"
+  - Panel samping kiri 2048:
+    - "Mode Papan" -> "Board Mode"
+    - "Mode Pembibitan" -> "Nursery Mode"
+    - "Mode Siklus Cuaca" -> "Weather Mode"
+    - "Hasil Panen" -> "Harvested"
+    - "Bibit Siap Pindah" -> "Ready Seedlings"
+    - "Awan Hujan" -> "Rain Clouds"
+    - "Matahari Penuh" -> "Full Suns"
+    - "Embun Pagi" -> "Dewdrops"
+    - "Booster" -> "Booster"
+    - "Gunakan Dewdrop (-1)" -> "Use Dewdrop (-1)"
+  - Elemen & status di Window 2 (Windowsill):
+    - "Awan Hujan" -> "Rain Cloud", "+1 Air" -> "+1 Water", "Matahari Penuh" -> "Full Sun", "+1 Surya" -> "+1 Sun", "Drag / klik" -> "Drag / Click"
+    - Rak bawah: "Rak Pot & Bibit — drag ke ambang jendela" -> "Pots & Seedlings Rack — drag to windowsill", "Klik tanaman untuk memilihnya." -> "Click a plant to select it.", "Pot Terakota Klasik" -> "Classic Terracotta Pot", "Bibit Siap Pindah" -> "Ready Seedling"
+    - Status tanaman: "Mekar Penuh" -> "Full Bloom", "Air" -> "Water", "Surya" -> "Sun"
+    - Kondisi papan penuh / stuck: "Papan penuh — tunggu Embun Pagi di jendela" -> "Board full — wait for Morning Dew on the windowsill"
+  - Popup & utilitas (ShopPopup, CatalogPopup, SettingsPopup, MilestonePopup):
+    - Sesuaikan seluruh judul, label volume/mute BGM & SFX, Reset Progress, nama 5 spesies tanaman (Lavender, Jasmine, Mini Moth Orchid, African Violet, Cactus), nama 5 pot (Classic Terracotta Pot, Minimalist Cream Ceramic Pot, Vintage Teacup Pot, Woven Rattan Pot, Pastel Cat Pot), serta "Window Garden Complete" ke Bahasa Inggris.
+- Jika label baru lebih panjang dari label bahasa Indonesia sebelumnya, sesuaikan font_size atau autowrap/min_size agar tidak ada teks yang terpotong atau melewati batas tombol/panel.
+
+3. VERIFIKASI:
+- Periksa seluruh scene dan script agar tidak ada error atau warning, serta pastikan nilai internal/ID data dan SaveManager.gd tetap kompatibel dan berjalan lancar.
+```
+
+### Prompt 23 (Step 564 — `2026-11-27T02:49:55+07:00`)
+```text
+Pada proyek Godot "Sill & Sprout" (viewport 1280x720), perbaiki ukuran, margin samping, dan rasio ikon tombol-tombol di kolom kiri agar pas dan simetris di dalam box UI watercolor (ui_panel_hud_topleft dan ui_panel_sidebar_puzzle), tanpa mengubah teks Bahasa Inggris maupun logika gameplay:
+
+1. PERBAIKAN UKURAN & PADDING TOMBOL DI PANEL KIRI ATAS (Top-Left HUD):
+- Pada tombol "To Windowsill" / "To 2048 Grid":
+  - Kurangi lebar tombol (atau tambah margin horizontal kiri-kanan di dalam container panel) sekitar 14-18 px di masing-masing sisi sehingga bingkai tombol tidak menempel atau hampir menyentuh garis border panel utama.
+  - Atur tinggi tombol sekitar 34-36 px dan pastikan ikon kecil di sisi kiri menggunakan `expand_icon = true` / `Stretch Mode = Keep Aspect Centered` (ukuran sekitar 18x18 atau 20x20 px) dengan jarak yang rapi ke teks di tengah.
+
+2. PERBAIKAN TOMBOL DI PANEL SIDEBAR KIRI WINDOW 1 (Board Mode & Booster):
+- Pada tombol "Nursery Mode" dan "Weather Mode":
+  - Samakan lebar dan tinggi keduanya (tinggi sekitar 34-36 px) dengan margin kiri-kanan yang lebih lega di dalam area kotak "Board Mode" (jangan mepet ke garis bingkai dalam).
+  - Atur ikon di sisi kiri kedua tombol agar tidak gepeng/terdistorsi (`Keep Aspect Centered`, ukuran 18x18 - 20x20 px) dan posisikan teks mode tetap sejajar rapi di tengah tombol.
+- Pada tombol "Use Dewdrop (-1)" di bagian "Booster":
+  - Sesuaikan lebar dan tinggi tombol agar identik dengan tombol mode di atasnya (tinggi sekitar 34-36 px dengan padding kiri-kanan yang seimbang dari garis border panel), serta atur ikon Dewdrop agar proporsional (`Keep Aspect Centered`).
+
+3. VERIFIKASI KONSISTENSI:
+- Pastikan tombol "To 2048 Grid" di Window 2 (WindowDisplay) memiliki ukuran dan proporsi ikon yang identik dengan tombol "To Windowsill" di Window 1.
+- Verifikasi bahwa tidak ada error atau warning pada scene dan script.
+```
+
+### Prompt 24 (Step 593 — `2026-11-27T02:59:48+07:00`)
+```text
+perbaikan pada window 1 sidebar kiri: boardmmode & booster buat sedikit ke tengah mendekati tulisan harvested
+```
+
+### Prompt 25 (Step 605 — `2026-11-27T03:09:21+07:00`)
+```text
+perbaikan: pada window 2 bagian rak pot dan bibit di bawah hapus tampilan teks "pots & seedlings rack..." dan teks "click a plant to select it.", lalu sesuaikan ulang ukuran UI panel shelf bottomnya agar tidak menutupi area background jendela; pada kartu cuaca dan pil awan di sisi kiri dan kanan jendela buat menjadi muncul saat ada tanaman dalam pot yang sedang di klik/pilih untuk di interact
+```
+
+### Prompt 26 (Step 630 — `2026-11-27T03:16:41+07:00`)
+```text
+perbaikan: buat rak pot & bibit hanya tampil saat UI icon_inventory di interact
+```
+
+### Prompt 27 (Step 644 — `2026-11-27T03:25:34+07:00`)
+```text
+Lakukan perbaikan visual dan tata letak pada Window 2 (WindowDisplay.tscn & PotSlot.tscn) di proyek Godot "Sill & Sprout" (viewport 1280x720) berdasarkan hasil pengujian terbaru, tanpa mengubah logika gameplay, sinyal di GameState.gd, atau SaveManager.gd:
+
+1. PINDAHKAN UI ICON INVENTORY KE SEBELAH ICON SHOP:
+- Pindahkan tombol ikon Inventory (icon_inventory.png) ke area Top-Right HUD sejajar di sebelah tombol ikon Shop (urutan yang rapi di kanan atas, misalnya berdekatan dengan Shop / Catalog / Settings).
+- Pastikan klik tombol ikon Inventory tersebut tetap membuka/menutup atau memfokuskan akses ke Rak Pot & Bibit Siap Pindah secara normal, dan bersihkan elemen laci kayu kecil yang tidak terpakai di pojok kiri bawah agar layar terlihat lebih bersih.
+
+2. TURUNKAN TANAMAN & POT AGAR SEJAJAR DENGAN AMBALAN JENDELA (WINDOWSILL):
+- Sesuaikan posisi vertikal (koordinat Y) 5 PotSlot dan sprite tanaman di atasnya agar turun sedikit sehingga bagian bawah pot menapak pas dan sejajar tepat di atas garis ambang jendela (windowsill) pada bingkai jendela (window_frame.png).
+- Pastikan tanaman di atas pot juga ikut menyesuaikan posisi vertikalnya sehingga tidak melayang terlalu tinggi atau terpotong/menabrak badge/pill status di atasnya.
+
+3. PERBAIKI POSISI & SKALA TANAMAN DI ATAS POT (TIDAK MIRING & TIDAK TERLIHAT "TERTANAM"):
+- Perbaiki alignment, pivot/anchor, offset, dan scale tanaman relatif terhadap pot di PotSlot.tscn:
+  - Set rotasi tanaman ke 0 derajat (tidak miring/miring-miring).
+  - Posisikan pangkal bawah sprite tanaman tepat menyentuh / bertumpu di bibir atas (rim) pot secara lurus ke tengah, bukan terbenam terlalu dalam ke tengah pot atau melayang terpisah.
+  - Samakan skala/proporsi ukuran antara sprite pot dan sprite tanaman agar terlihat serasi di seluruh 5 pot dan seluruh tahap pertumbuhan (Stage 1, Stage 2, Full Bloom).
+
+4. BERSIHKAN SISA BACKGROUND PUTIH PADA ASET VISUAL:
+- Periksa aset visual yang dipakai di Window 2 (termasuk sprite pot, tanaman, ikon UI, dan elemen yang tampil di layar) di res://assets/art/ (dan sinkronkan dari folder sumber D:\Kuliah\Semester 5\Generative AI\Sill & Sprout\Art bila perlu): jika masih ada sisa background putih (#FFFFFF) atau tepi putih yang belum transparan, bersihkan latar putih tersebut menjadi alpha transparan dengan tepi yang halus.
+- Re-import aset di Godot dan pastikan Default Texture Filter tetap Linear agar tampilan hand-drawn / watercolor tetap halus tanpa garis kasar.
+
+5. VERIFIKASI:
+- Pastikan drag-and-drop Pot, Bibit Siap Pindah, Awan Hujan, dan Matahari Penuh, klik Embun/Kelopak, siklus Pagi/Malam, serta Auto-Save/Load tetap berfungsi penuh tanpa error atau warning.
+```
+
+### Prompt 28 (Step 751 — `2026-11-27T03:52:52+07:00`)
+```text
+buat commit dan  tambahkan percakapan terbaru ke file readme
 ```

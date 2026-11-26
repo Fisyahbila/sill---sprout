@@ -118,7 +118,7 @@ func _on_reset_button_pressed() -> void:
 func _on_confirm_reset_yes() -> void:
 	confirm_overlay.visible = false
 	SaveManager.reset_all_progress()
-	status_label.text = "Seluruh progres berhasil di-reset ke kondisi awal (5 Pot Terakota gratis)."
+	status_label.text = "All progress has been reset to the initial state (5 free Terracotta Pots)."
 	AudioManager.play_sfx("slide")
 	hide()
 	progress_reset_completed.emit()

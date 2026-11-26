@@ -78,15 +78,89 @@ def flood_fill_exterior_background(mask_candidate: np.ndarray, seed_points: List
     return visited
 
 
+def find_interior_white_holes(
+    r: np.ndarray,
+    g: np.ndarray,
+    b: np.ndarray,
+    exterior_bg: np.ndarray,
+) -> np.ndarray:
+    """
+    Deteksi kantong latar putih (#FFFFFF) yang terperangkap di dalam loop tertutup
+    (seperti sela-sela ranting/daun tanaman, lubang gagang cangkir pot_vintage,
+    lubang tengah roda gigi icon_settings, atau lengkungan gagang keranjang icon_shop)
+    tanpa menghapus kelopak bunga krem atau kilau glasir pot keramik.
+    """
+    min_rgb = np.minimum(np.minimum(r, g), b)
+    max_rgb = np.maximum(np.maximum(r, g), b)
+    sat = max_rgb - min_rgb
+
+    cand = (min_rgb >= 236.0) & (sat <= 15.0) & (~exterior_bg)
+    core = (min_rgb >= 251.0) & (sat <= 4.0) & (~exterior_bg)
+
+    h, w = cand.shape
+    visited = np.zeros((h, w), dtype=bool)
+    holes = np.zeros((h, w), dtype=bool)
+
+    ys, xs = np.where(core)
+    for sy, sx in zip(ys, xs):
+        if visited[sy, sx]:
+            continue
+        q = deque([(int(sx), int(sy))])
+        visited[sy, sx] = True
+        pts_x: List[int] = [int(sx)]
+        pts_y: List[int] = [int(sy)]
+        core_cnt = 0
+        border_green_or_dark = 0
+        border_total = 0
+
+        while q:
+            cx, cy = q.popleft()
+            if core[cy, cx]:
+                core_cnt += 1
+            for nx, ny in ((cx - 1, cy), (cx + 1, cy), (cx, cy - 1), (cx, cy + 1)):
+                if 0 <= nx < w and 0 <= ny < h:
+                    if not cand[ny, nx]:
+                        border_total += 1
+                        if g[ny, nx] >= r[ny, nx] - 6.0 or max_rgb[ny, nx] < 192.0:
+                            border_green_or_dark += 1
+                    elif not visited[ny, nx]:
+                        visited[ny, nx] = True
+                        pts_x.append(nx)
+                        pts_y.append(ny)
+                        q.append((nx, ny))
+
+        area = len(pts_x)
+        if area < 12 or core_cnt < 8:
+            continue
+        ratio = core_cnt / float(area)
+        green_dark_ratio = border_green_or_dark / float(max(1, border_total))
+
+        # Lubang latar belakang sejati memiliki proporsi piksel #FFFFFF murni yang tinggi
+        # dan dibatasi oleh garis outline gelap atau daun hijau.
+        is_hole = (
+            (core_cnt >= 450 and ratio >= 0.72)
+            or (ratio >= 0.56 and green_dark_ratio >= 0.48)
+            or (ratio >= 0.78 and green_dark_ratio >= 0.40)
+        )
+        if is_hole:
+            holes[pts_y, pts_x] = True
+
+    return holes
+
+
 def remove_white_background_standalone(
     img: Image.Image,
     target_size: Tuple[int, int],
     align_bottom: bool = False,
     padding_ratio: float = 0.06,
+    remove_interior_holes: bool = True,
+    scale_factor: float = 1.0,
+    center_by_bottom_stem: bool = False,
 ) -> Image.Image:
     """
-    Hapus latar putih solid (#FFFFFF) pada bagian luar sprite menggunakan flood-fill dari tepi gambar,
-    haluskan tepi anti-aliasing & dekontaminasi warna putih (tanpa halo putih), lalu crop & resize proporsional.
+    Hapus latar putih solid (#FFFFFF) pada bagian luar sprite (dan kantong putih tertutup di sela ranting/gagang)
+    menggunakan flood-fill, haluskan tepi anti-aliasing & dekontaminasi warna putih (tanpa halo putih),
+    lalu crop & resize proporsional.
     """
     # Perkecil dulu ke maks 1024px jika gambar sangat besar agar BFS cepat & hemat memori
     work_w, work_h = img.size
@@ -116,22 +190,27 @@ def remove_white_background_standalone(
         seeds.append((w - 1, y))
 
     exterior_bg = flood_fill_exterior_background(bg_candidate, seeds)
+    if remove_interior_holes:
+        interior_holes = find_interior_white_holes(r, g, b, exterior_bg)
+        full_bg = exterior_bg | interior_holes
+    else:
+        full_bg = exterior_bg
 
     # Ekspansi 1-2 piksel ke tepi luar untuk menghilangkan halo putih akibat kompresi JPEG
-    bg_float = exterior_bg.astype(np.uint8) * 255
+    bg_float = full_bg.astype(np.uint8) * 255
     bg_pil = Image.fromarray(bg_float, mode="L")
     bg_dilated = np.array(bg_pil.filter(ImageFilter.MaxFilter(3)), dtype=np.float32) / 255.0
 
-    # Hitung alpha: 0 di exterior_bg, transisi halus pada piksel tepi yang sangat terang
-    whiteness = np.clip((min_rgb - 210.0) / 45.0, 0.0, 1.0) * np.clip(1.0 - (sat / 32.0), 0.0, 1.0)
-    alpha = 1.0 - np.where(exterior_bg, 1.0, bg_dilated * whiteness * 0.92)
+    # Hitung alpha: 0 di full_bg, transisi halus pada piksel tepi yang sangat terang
+    whiteness = np.clip((min_rgb - 208.0) / 47.0, 0.0, 1.0) * np.clip(1.0 - (sat / 34.0), 0.0, 1.0)
+    alpha = 1.0 - np.where(full_bg, 1.0, bg_dilated * whiteness * 0.94)
     alpha = np.clip(alpha, 0.0, 1.0)
 
     # Haluskan alpha sedikit dengan GaussianBlur tipis pada zona perbatasan
     alpha_img = Image.fromarray((alpha * 255.0).astype(np.uint8), mode="L")
     alpha_smooth = np.array(alpha_img.filter(ImageFilter.GaussianBlur(radius=0.65)), dtype=np.float32) / 255.0
     # Pastikan bagian dalam objek tetap 100% opaque dan bagian latar luar 100% transparan
-    alpha_final = np.where(exterior_bg, 0.0, np.where(bg_dilated > 0.1, alpha_smooth, 1.0))
+    alpha_final = np.where(full_bg, 0.0, np.where(bg_dilated > 0.1, alpha_smooth, 1.0))
 
     # Color decontamination: kurangi kontribusi putih pada piksel semi-transparan di pinggiran
     edge_mask = (alpha_final > 0.02) & (alpha_final < 0.95)
@@ -152,8 +231,8 @@ def remove_white_background_standalone(
     tw, th = target_size
     pad_x = int(tw * padding_ratio)
     pad_y = int(th * padding_ratio)
-    avail_w = max(1, tw - 2 * pad_x)
-    avail_h = max(1, th - 2 * pad_y)
+    avail_w = max(1, int(round((tw - 2 * pad_x) * scale_factor)))
+    avail_h = max(1, int(round((th - 2 * pad_y) * scale_factor)))
 
     cw, ch = cropped.size
     scale = min(avail_w / float(cw), avail_h / float(ch))
@@ -163,12 +242,80 @@ def remove_white_background_standalone(
 
     canvas = Image.new("RGBA", (tw, th), (0, 0, 0, 0))
     paste_x = (tw - new_w) // 2
+    if center_by_bottom_stem:
+        res_arr = np.array(resized)[:, :, 3]
+        rys, rxs = np.where(res_arr > 30)
+        if len(rys) > 0:
+            ry_max = int(rys.max())
+            band = max(12, int(round(new_h * 0.12)))
+            bot_xs = rxs[rys >= ry_max - band]
+            if len(bot_xs) > 0:
+                stem_cx = 0.5 * float(int(bot_xs.min()) + int(bot_xs.max()))
+                desired_x = int(round((tw * 0.5) - stem_cx))
+                paste_x = max(8, min(tw - new_w - 8, desired_x))
+
     if align_bottom:
         paste_y = th - pad_y - new_h
     else:
         paste_y = (th - new_h) // 2
     canvas.paste(resized, (paste_x, paste_y), resized)
     return canvas
+
+
+def remove_white_background_ui_box(img: Image.Image, target_size: Tuple[int, int]) -> Image.Image:
+    """
+    Hapus latar putih solid (#FFFFFF) di luar kotak UI box, crop tepat ke bounding box garis tepi luar,
+    lalu resize ke ukuran eksak target_size agar mengisi penuh (edge-to-edge) tanpa margin kosong.
+    """
+    work_w, work_h = img.size
+    max_work = 1280
+    if max(work_w, work_h) > max_work:
+        scale = max_work / float(max(work_w, work_h))
+        img = img.resize((int(work_w * scale), int(work_h * scale)), Image.Resampling.LANCZOS)
+
+    rgba = img.convert("RGBA")
+    arr = np.array(rgba, dtype=np.float32)
+    r, g, b = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2]
+
+    min_rgb = np.minimum(np.minimum(r, g), b)
+    max_rgb = np.maximum(np.maximum(r, g), b)
+    sat = max_rgb - min_rgb
+    bg_candidate = (min_rgb >= 232.0) & (sat <= 22.0)
+
+    h, w = bg_candidate.shape
+    seeds: List[Tuple[int, int]] = []
+    for x in range(w):
+        seeds.append((x, 0))
+        seeds.append((x, h - 1))
+    for y in range(h):
+        seeds.append((0, y))
+        seeds.append((w - 1, y))
+
+    exterior_bg = flood_fill_exterior_background(bg_candidate, seeds)
+    bg_float = exterior_bg.astype(np.uint8) * 255
+    bg_pil = Image.fromarray(bg_float, mode="L")
+    bg_dilated = np.array(bg_pil.filter(ImageFilter.MaxFilter(3)), dtype=np.float32) / 255.0
+
+    whiteness = np.clip((min_rgb - 210.0) / 45.0, 0.0, 1.0) * np.clip(1.0 - (sat / 32.0), 0.0, 1.0)
+    alpha = 1.0 - np.where(exterior_bg, 1.0, bg_dilated * whiteness * 0.92)
+    alpha = np.clip(alpha, 0.0, 1.0)
+
+    alpha_img = Image.fromarray((alpha * 255.0).astype(np.uint8), mode="L")
+    alpha_smooth = np.array(alpha_img.filter(ImageFilter.GaussianBlur(radius=0.65)), dtype=np.float32) / 255.0
+    alpha_final = np.where(exterior_bg, 0.0, np.where(bg_dilated > 0.1, alpha_smooth, 1.0))
+
+    edge_mask = (alpha_final > 0.02) & (alpha_final < 0.95)
+    for c_idx in range(3):
+        ch = arr[:, :, c_idx]
+        decontam = np.clip((ch - (1.0 - alpha_final) * 255.0) / np.maximum(alpha_final, 0.15), 0.0, 255.0)
+        arr[:, :, c_idx] = np.where(edge_mask, decontam, ch)
+
+    arr[:, :, 3] = np.clip(alpha_final * 255.0, 0.0, 255.0)
+    clean_img = Image.fromarray(arr.astype(np.uint8), mode="RGBA")
+    bbox = clean_img.getbbox()
+    if bbox is not None:
+        clean_img = clean_img.crop(bbox)
+    return clean_img.resize(target_size, Image.Resampling.LANCZOS)
 
 
 def process_window_frame(src_path: str, dest_path: str) -> None:
@@ -352,7 +499,7 @@ def run_pipeline() -> int:
         else:
             report_fallback.append(f"tiles/{out_name}")
 
-    # 3. PLANTS (15 sprite: 5 spesies x 3 tahap -> 512x512 PNG transparan, rata bawah agar pas di mulut pot)
+    # 3. PLANTS (15 sprite: 5 spesies x 3 tahap -> 512x512 PNG transparan, rata bawah & lurus di tengah mulut pot)
     plant_folders = [
         ("kaktus", "cactus", "Kaktus"),
         ("anggrek", "orchid", "Anggrek Bulan Mini"),
@@ -361,6 +508,8 @@ def run_pipeline() -> int:
         ("violet", "violet", "African Violet"),
     ]
     stage_aliases = {1: "seedling", 2: "growing", 3: "bloomed"}
+    stage_scales_default = {1: 0.62, 2: 0.80, 3: 0.95}
+    stage_scales_cactus = {1: 0.50, 2: 0.66, 3: 0.80}
     for id_indo, id_eng, folder_name in plant_folders:
         for stage_num in [1, 2, 3]:
             out_name = f"plant_{id_indo}_{stage_num}.png"
@@ -374,12 +523,21 @@ def run_pipeline() -> int:
             if src:
                 try:
                     im = Image.open(src)
-                    clean = remove_white_background_standalone(im, (512, 512), align_bottom=True, padding_ratio=0.03)
+                    sc = stage_scales_cactus[stage_num] if id_indo == "kaktus" else stage_scales_default[stage_num]
+                    clean = remove_white_background_standalone(
+                        im,
+                        (512, 512),
+                        align_bottom=True,
+                        padding_ratio=0.03,
+                        remove_interior_holes=True,
+                        scale_factor=sc,
+                        center_by_bottom_stem=True,
+                    )
                     clean.save(dest, "PNG")
                     # Simpan juga alias bahasa Inggris (<species>_<stage>.png)
                     eng_alias = f"{id_eng}_{stage_aliases[stage_num]}.png"
                     shutil.copyfile(dest, os.path.join(ASSETS_ROOT, "art", "plants", eng_alias))
-                    report_success.append(f"plants/{out_name} & {eng_alias} (512x512)")
+                    report_success.append(f"plants/{out_name} & {eng_alias} (512x512, scale={sc:.2f})")
                 except Exception as exc:
                     report_errors.append(f"plants/{out_name}: {exc}")
             else:
@@ -387,19 +545,27 @@ def run_pipeline() -> int:
 
     # 4. POTS (5 sprite -> 512x512 PNG transparan, rata bawah agar bertumpu tepat di atas ambang jendela)
     pot_specs = [
-        ("pot_terakota.png", "terracotta.png", ["pots/pot_terakota.png.jpg", "pots/pot_terakota.png"]),
-        ("pot_keramik.png", "ceramic_white.png", ["pots/pot_keramik.png.jpg", "pots/pot_keramik.png"]),
-        ("pot_vintage.png", "vintage_teacup.png", ["pots/pot_vintage.png.jpg", "pots/pot_vintage.png"]),
-        ("pot_rotan.png", "rattan_knit.png", ["pots/pot_rotan.png.jpg", "pots/pot_rotan.png"]),
-        ("pot_kucing.png", "pastel_cat.png", ["pots/pot_kucing.png.jpg", "pots/pot_kucing.png"]),
+        ("pot_terakota.png", "terracotta.png", ["pots/pot_terakota.png.jpg", "pots/pot_terakota.png"], False, 0.90),
+        ("pot_keramik.png", "ceramic_white.png", ["pots/pot_keramik.png.jpg", "pots/pot_keramik.png"], False, 0.90),
+        ("pot_vintage.png", "vintage_teacup.png", ["pots/pot_vintage.png.jpg", "pots/pot_vintage.png"], True, 0.98),
+        ("pot_rotan.png", "rattan_knit.png", ["pots/pot_rotan.png.jpg", "pots/pot_rotan.png"], False, 0.92),
+        ("pot_kucing.png", "pastel_cat.png", ["pots/pot_kucing.png.jpg", "pots/pot_kucing.png"], False, 0.94),
     ]
-    for out_name, eng_alias, candidates in pot_specs:
+    for out_name, eng_alias, candidates, punch_holes, pot_scale in pot_specs:
         src = find_source_file(SOURCE_ART_DIR, candidates)
         dest = os.path.join(ASSETS_ROOT, "art", "pots", out_name)
         if src:
             try:
                 im = Image.open(src)
-                clean = remove_white_background_standalone(im, (512, 512), align_bottom=True, padding_ratio=0.03)
+                clean = remove_white_background_standalone(
+                    im,
+                    (512, 512),
+                    align_bottom=True,
+                    padding_ratio=0.03,
+                    remove_interior_holes=punch_holes,
+                    scale_factor=pot_scale,
+                    center_by_bottom_stem=False,
+                )
                 clean.save(dest, "PNG")
                 shutil.copyfile(dest, os.path.join(ASSETS_ROOT, "art", "pots", eng_alias))
                 report_success.append(f"pots/{out_name} & {eng_alias} (512x512)")
@@ -419,9 +585,10 @@ def run_pipeline() -> int:
         ("icon_day.png", (256, 256), ["ui/icon_day.png.jpg", "ui/icon_day.png"]),
         ("icon_night.png", (256, 256), ["ui/icon_night.png.jpg", "ui/icon_night.png"]),
         ("icon_switch_screen.png", (256, 256), ["ui/icon_switch_screen.png.jpg", "ui/icon_switch_screen.png"]),
-        ("ui_card_weather.png", (256, 256), ["ui/ui_card_weather.png.jpg", "ui/ui_card_weather.png"]),
-        ("ui_panel_hud_topleft.png", (512, 310), ["ui/ui_panel_hud_topleft.png.jpg", "ui/ui_panel_hud_topleft.png"]),
-        ("ui_panel_shelf_bottom.png", (640, 384), ["ui/ui_panel_shelf_bottom.png.jpg", "ui/ui_panel_shelf_bottom.png"]),
+        ("ui_card_weather.png", (136, 156), ["ui/ui_card_weather.png.jpg", "ui/ui_card_weather.png"]),
+        ("ui_panel_hud_topleft.png", (265, 175), ["ui/ui_panel_hud_topleft.png.jpg", "ui/ui_panel_hud_topleft.png"]),
+        ("ui_panel_shelf_bottom.png", (720, 150), ["ui/ui_panel_shelf_bottom.png.jpg", "ui/ui_panel_shelf_bottom.png"]),
+        ("ui_panel_sidebar_puzzle.png", (265, 470), ["ui/ui_panel_sidebar_puzzle.png.jpg", "ui/ui_panel_sidebar_puzzle.png"]),
         ("title_game.png", (900, 360), ["Home Screen/Title Game.jpg", "Home Screen/Title Game.png"]),
     ]
     for out_name, target_sz, candidates in ui_icon_specs:
@@ -430,8 +597,10 @@ def run_pipeline() -> int:
         if src:
             try:
                 im = Image.open(src)
-                pad = 0.01 if out_name.startswith("ui_") else 0.06
-                clean = remove_white_background_standalone(im, target_sz, align_bottom=False, padding_ratio=pad)
+                if out_name.startswith("ui_"):
+                    clean = remove_white_background_ui_box(im, target_sz)
+                else:
+                    clean = remove_white_background_standalone(im, target_sz, align_bottom=False, padding_ratio=0.06)
                 clean.save(dest, "PNG")
                 report_success.append(f"ui/{out_name} ({target_sz[0]}x{target_sz[1]})")
             except Exception as exc:

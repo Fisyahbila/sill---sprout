@@ -17,17 +17,22 @@ const HARVEST_LEVEL_NURSERY: int = 64
 const HARVEST_LEVEL_WEATHER: int = 32
 
 @onready var desk_bg_tex: TextureRect = $DeskBgTex
-@onready var mode_a_button: Button = $MainLayout/LeftColumn/ModePanel/VBox/ModeAButton
-@onready var mode_b_button: Button = $MainLayout/LeftColumn/ModePanel/VBox/ModeBButton
-@onready var mode_desc_label: Label = $MainLayout/LeftColumn/ModePanel/VBox/ModeDescLabel
+@onready var left_column_panel: PanelContainer = $MainLayout/LeftColumn
+@onready var sidebar_bg_tex: TextureRect = $MainLayout/LeftColumn/SidebarBgTex
+@onready var mode_a_button: Button = $MainLayout/LeftColumn/Margin/ContentVBox/ModeSection/ModeAButton
+@onready var mode_a_icon_rect: TextureRect = $MainLayout/LeftColumn/Margin/ContentVBox/ModeSection/ModeAButton/IconRect
+@onready var mode_b_button: Button = $MainLayout/LeftColumn/Margin/ContentVBox/ModeSection/ModeBButton
+@onready var mode_b_icon_rect: TextureRect = $MainLayout/LeftColumn/Margin/ContentVBox/ModeSection/ModeBButton/IconRect
+@onready var mode_desc_label: Label = $MainLayout/LeftColumn/Margin/ContentVBox/ModeSection/ModeDescLabel
 
-@onready var seedlings_label: Label = $MainLayout/LeftColumn/InventoryPanel/VBox/SeedlingsLabel
-@onready var rain_label: Label = $MainLayout/LeftColumn/InventoryPanel/VBox/RainLabel
-@onready var sun_label: Label = $MainLayout/LeftColumn/InventoryPanel/VBox/SunLabel
-@onready var dewdrops_label: Label = $MainLayout/LeftColumn/InventoryPanel/VBox/DewdropsLabel
-@onready var harvest_feedback_label: Label = $MainLayout/LeftColumn/InventoryPanel/VBox/HarvestFeedbackLabel
+@onready var seedlings_label: Label = $MainLayout/LeftColumn/Margin/ContentVBox/InventorySection/SeedlingsLabel
+@onready var rain_label: Label = $MainLayout/LeftColumn/Margin/ContentVBox/InventorySection/RainLabel
+@onready var sun_label: Label = $MainLayout/LeftColumn/Margin/ContentVBox/InventorySection/SunLabel
+@onready var dewdrops_label: Label = $MainLayout/LeftColumn/Margin/ContentVBox/InventorySection/DewdropsLabel
+@onready var harvest_feedback_label: Label = $MainLayout/LeftColumn/Margin/ContentVBox/InventorySection/HarvestFeedbackLabel
 
-@onready var dewdrop_button: Button = $MainLayout/LeftColumn/BoosterPanel/VBox/DewdropButton
+@onready var dewdrop_button: Button = $MainLayout/LeftColumn/Margin/ContentVBox/BoosterSection/DewdropButton
+@onready var dewdrop_icon_rect: TextureRect = $MainLayout/LeftColumn/Margin/ContentVBox/BoosterSection/DewdropButton/IconRect
 
 @onready var board_frame: Panel = $MainLayout/CenterColumn/BoardFrame
 @onready var grid_bg_layer: Control = $MainLayout/CenterColumn/BoardFrame/GridBgLayer
@@ -40,22 +45,48 @@ var visual_tiles: Array = [] # 2D Array [r][c] menyimpan referensi Node Tile
 
 func _ready() -> void:
 	board_frame.add_theme_stylebox_override("panel", COZY.make_box(COZY.PANEL_BG, COZY.BORDER, 3, 14, 0.0))
+	var sidebar_tex: Texture2D = GameDatabase.get_ui_texture("panel_sidebar_puzzle")
+	if sidebar_tex != null:
+		sidebar_bg_tex.texture = sidebar_tex
+		sidebar_bg_tex.visible = true
+		left_column_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	var desk_tex: Texture2D = GameDatabase.get_environment_texture("bg_puzzle_desk")
 	if desk_tex != null:
 		desk_bg_tex.texture = desk_tex
 		desk_bg_tex.visible = true
 	var dew_tex: Texture2D = GameDatabase.get_ui_texture("dewdrop")
 	if dew_tex != null:
-		dewdrop_button.icon = dew_tex
-		dewdrop_button.expand_icon = true
+		dewdrop_button.icon = null
+		dewdrop_icon_rect.texture = dew_tex
+		dewdrop_icon_rect.visible = true
 	var mode_a_tex: Texture2D = GameDatabase.get_tile_texture("nursery", 64)
 	if mode_a_tex != null:
-		mode_a_button.icon = mode_a_tex
-		mode_a_button.expand_icon = true
+		mode_a_button.icon = null
+		mode_a_icon_rect.texture = mode_a_tex
+		mode_a_icon_rect.visible = true
 	var mode_b_tex: Texture2D = GameDatabase.get_tile_texture("water", 32)
 	if mode_b_tex != null:
-		mode_b_button.icon = mode_b_tex
-		mode_b_button.expand_icon = true
+		mode_b_button.icon = null
+		mode_b_icon_rect.texture = mode_b_tex
+		mode_b_icon_rect.visible = true
+	
+	var dew_normal: StyleBoxFlat = COZY.make_box(COZY.BUTTON_BG, COZY.BORDER, 2, 10, 5.0)
+	dew_normal.content_margin_left = 30.0
+	dew_normal.content_margin_right = 10.0
+	var dew_hover: StyleBoxFlat = COZY.make_box(COZY.BUTTON_HOVER, COZY.BORDER, 2, 10, 5.0)
+	dew_hover.content_margin_left = 30.0
+	dew_hover.content_margin_right = 10.0
+	var dew_pressed: StyleBoxFlat = COZY.make_box(COZY.BUTTON_PRESSED, COZY.BORDER, 2, 10, 5.0)
+	dew_pressed.content_margin_left = 30.0
+	dew_pressed.content_margin_right = 10.0
+	var dew_disabled: StyleBoxFlat = COZY.make_box(COZY.BUTTON_DISABLED, Color(COZY.BORDER, 0.45), 2, 10, 5.0)
+	dew_disabled.content_margin_left = 30.0
+	dew_disabled.content_margin_right = 10.0
+	dewdrop_button.add_theme_stylebox_override("normal", dew_normal)
+	dewdrop_button.add_theme_stylebox_override("hover", dew_hover)
+	dewdrop_button.add_theme_stylebox_override("pressed", dew_pressed)
+	dewdrop_button.add_theme_stylebox_override("hover_pressed", dew_pressed)
+	dewdrop_button.add_theme_stylebox_override("disabled", dew_disabled)
 	_init_visual_grid_array()
 	_build_board_background_cells()
 	
@@ -218,18 +249,44 @@ func _switch_mode(new_mode: String) -> void:
 
 func _refresh_mode_ui() -> void:
 	var is_nursery: bool = (current_mode == MODE_NURSERY)
-	mode_a_button.disabled = is_nursery
-	mode_b_button.disabled = not is_nursery
+	mode_a_button.disabled = false
+	mode_b_button.disabled = false
 	mode_desc_label.text = ""
 	mode_desc_label.visible = false
+	
+	var active_box: StyleBoxFlat = COZY.make_box(Color("#B8D4AE"), Color("#4A3728"), 3, 10, 5.0)
+	active_box.content_margin_left = 30.0
+	active_box.content_margin_right = 10.0
+	var inactive_box: StyleBoxFlat = COZY.make_box(Color("#FAF3E6"), Color("#8C6D53"), 2, 10, 5.0)
+	inactive_box.content_margin_left = 30.0
+	inactive_box.content_margin_right = 10.0
+	var inactive_hover: StyleBoxFlat = COZY.make_box(Color("#F3E4CC"), Color("#4A3728"), 2, 10, 5.0)
+	inactive_hover.content_margin_left = 30.0
+	inactive_hover.content_margin_right = 10.0
+	
+	var active_btn: Button = mode_a_button if is_nursery else mode_b_button
+	var inactive_btn: Button = mode_b_button if is_nursery else mode_a_button
+	
+	for st_name: String in ["normal", "hover", "pressed", "hover_pressed"]:
+		active_btn.add_theme_stylebox_override(st_name, active_box)
+	for col_name: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		active_btn.add_theme_color_override(col_name, Color("#2A1E14"))
+	
+	inactive_btn.add_theme_stylebox_override("normal", inactive_box)
+	inactive_btn.add_theme_stylebox_override("hover", inactive_hover)
+	inactive_btn.add_theme_stylebox_override("pressed", active_box)
+	for col_name: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		inactive_btn.add_theme_color_override(col_name, Color("#4A3728"))
 
 func _on_inventory_updated() -> void:
 	_ensure_initial_boards_seeded()
-	seedlings_label.text = "Bibit Siap Pindah: %d" % GameState.seedlings_ready
-	rain_label.text = "Awan Hujan: %d" % GameState.rain_clouds
-	sun_label.text = "Matahari Penuh: %d" % GameState.full_suns
-	dewdrops_label.text = "Embun Pagi: %d" % GameState.dewdrops
+	seedlings_label.text = "Ready Seedlings: %d" % GameState.seedlings_ready
+	rain_label.text = "Rain Clouds: %d" % GameState.rain_clouds
+	sun_label.text = "Full Suns: %d" % GameState.full_suns
+	dewdrops_label.text = "Dewdrops: %d" % GameState.dewdrops
 	dewdrop_button.disabled = (GameState.dewdrops <= 0)
+	if dewdrop_icon_rect != null:
+		dewdrop_icon_rect.modulate = Color(1, 1, 1, 0.45) if dewdrop_button.disabled else Color(1, 1, 1, 1)
 	if not is_animating:
 		_rebuild_visual_board_from_state()
 	_update_stuck_state()
@@ -421,7 +478,7 @@ func _finalize_turn(move_ops: Array[Dictionary], old_visual: Array) -> void:
 	
 	if not harvested_notes.is_empty():
 		AudioManager.play_sfx("chime")
-		harvest_feedback_label.text = "Panen Otomatis: " + ", ".join(harvested_notes) + "!"
+		harvest_feedback_label.text = "Auto-Harvested: " + ", ".join(harvested_notes) + "!"
 		GameState.inventory_updated.emit()
 	
 	SaveManager.save_game()
@@ -431,13 +488,13 @@ func _finalize_turn(move_ops: Array[Dictionary], old_visual: Array) -> void:
 func _apply_auto_harvest_reward(tile_type: String, notes: Array[String]) -> void:
 	if tile_type == "nursery":
 		GameState.seedlings_ready += 1
-		notes.append("+1 Tanaman Siap Pindah")
+		notes.append("+1 Ready Seedling")
 	elif tile_type == "water":
 		GameState.rain_clouds += 1
-		notes.append("+1 Awan Hujan")
+		notes.append("+1 Rain Cloud")
 	elif tile_type == "sun":
 		GameState.full_suns += 1
-		notes.append("+1 Matahari Penuh")
+		notes.append("+1 Full Sun")
 
 func _on_dewdrop_button_pressed() -> void:
 	if is_animating or GameState.dewdrops <= 0:
@@ -469,7 +526,7 @@ func _on_dewdrop_button_pressed() -> void:
 						visual_tiles[r][c] = null
 	
 	if not cleared_any:
-		harvest_feedback_label.text = "Papan sudah kosong!"
+		harvest_feedback_label.text = "Board is already clear!"
 		return
 	
 	# Jika seluruh papan menjadi kosong setelah disapu, munculkan 1 tile awal agar tetap bisa dimainkan
@@ -483,7 +540,7 @@ func _on_dewdrop_button_pressed() -> void:
 	
 	GameState.dewdrops -= 1
 	AudioManager.play_sfx("dewdrop")
-	harvest_feedback_label.text = "Embun Pagi menyapu bersih area 3x3 tengah!"
+	harvest_feedback_label.text = "Morning Dew cleared the center 3x3 area!"
 	GameState.inventory_updated.emit()
 	SaveManager.save_game()
 	_update_stuck_state()

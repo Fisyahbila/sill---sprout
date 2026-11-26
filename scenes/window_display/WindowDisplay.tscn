@@ -98,9 +98,9 @@ mouse_filter = 2
 [node name="SillSlots" type="HBoxContainer" parent="."]
 layout_mode = 0
 offset_left = 339.0
-offset_top = 360.0
+offset_top = 356.0
 offset_right = 941.0
-offset_bottom = 560.0
+offset_bottom = 574.0
 mouse_filter = 2
 theme_override_constants/separation = 8
 alignment = 1
@@ -126,95 +126,70 @@ layout_mode = 2
 slot_index = 4
 
 [node name="CareLeft" type="Control" parent="."]
-layout_mode = 0
-offset_left = 198.0
-offset_top = 264.0
-offset_right = 328.0
-offset_bottom = 418.0
-mouse_filter = 2
-
-[node name="CareLabel" type="Label" parent="CareLeft"]
 visible = false
 layout_mode = 0
-offset_top = 126.0
-offset_right = 130.0
-offset_bottom = 148.0
-theme_override_colors/font_color = Color(0.29, 0.216, 0.157, 1)
-theme_override_colors/font_outline_color = Color(0.98, 0.953, 0.902, 0.9)
-theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 11
-text = "Drag / klik"
-horizontal_alignment = 1
+offset_left = 186.0
+offset_top = 258.0
+offset_right = 322.0
+offset_bottom = 414.0
+mouse_filter = 2
 
 [node name="WaterAnchor" type="Control" parent="CareLeft"]
 layout_mode = 0
-offset_left = 8.0
-offset_top = 12.0
-offset_right = 122.0
-offset_bottom = 120.0
+offset_right = 136.0
+offset_bottom = 156.0
 mouse_filter = 2
 
 [node name="CareRight" type="Control" parent="."]
-layout_mode = 0
-offset_left = 952.0
-offset_top = 264.0
-offset_right = 1082.0
-offset_bottom = 418.0
-mouse_filter = 2
-
-[node name="CareLabel" type="Label" parent="CareRight"]
 visible = false
 layout_mode = 0
-offset_top = 126.0
-offset_right = 130.0
-offset_bottom = 148.0
-theme_override_colors/font_color = Color(0.29, 0.216, 0.157, 1)
-theme_override_colors/font_outline_color = Color(0.98, 0.953, 0.902, 0.9)
-theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 11
-text = "Drag / klik"
-horizontal_alignment = 1
+offset_left = 958.0
+offset_top = 258.0
+offset_right = 1094.0
+offset_bottom = 414.0
+mouse_filter = 2
 
 [node name="SunAnchor" type="Control" parent="CareRight"]
 layout_mode = 0
-offset_left = 8.0
-offset_top = 12.0
-offset_right = 122.0
-offset_bottom = 120.0
+offset_right = 136.0
+offset_bottom = 156.0
 mouse_filter = 2
 
 [node name="InventoryShelf" type="PanelContainer" parent="."]
+visible = false
 layout_mode = 0
-offset_left = 296.0
-offset_top = 582.0
-offset_right = 984.0
-offset_bottom = 714.0
+offset_left = 310.0
+offset_top = 592.0
+offset_right = 970.0
+offset_bottom = 710.0
 
 [node name="ShelfBgTex" type="TextureRect" parent="InventoryShelf"]
 visible = false
 layout_mode = 2
 mouse_filter = 2
 expand_mode = 1
-stretch_mode = 6
+stretch_mode = 0
 
 [node name="Margin" type="MarginContainer" parent="InventoryShelf"]
 layout_mode = 2
-theme_override_constants/margin_left = 22
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 22
-theme_override_constants/margin_bottom = 10
+theme_override_constants/margin_left = 42
+theme_override_constants/margin_top = 23
+theme_override_constants/margin_right = 42
+theme_override_constants/margin_bottom = 25
 
 [node name="VBox" type="VBoxContainer" parent="InventoryShelf/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 0
+alignment = 1
 
 [node name="HeaderRow" type="HBoxContainer" parent="InventoryShelf/Margin/VBox"]
+visible = false
 layout_mode = 2
 theme_override_constants/separation = 8
 
 [node name="ShelfIconTex" type="TextureRect" parent="InventoryShelf/Margin/VBox/HeaderRow"]
 visible = false
-custom_minimum_size = Vector2(20, 20)
+custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 mouse_filter = 2
 expand_mode = 1
@@ -222,29 +197,47 @@ stretch_mode = 5
 
 [node name="TitleLabel" type="Label" parent="InventoryShelf/Margin/VBox/HeaderRow"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
-text = "Rak Pot & Bibit — drag ke ambang jendela"
+theme_override_font_sizes/font_size = 11
+text = "Pots & Seedlings Rack — drag to windowsill"
+
+[node name="CenterHeaderSpacer" type="Control" parent="InventoryShelf/Margin/VBox/HeaderRow"]
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+mouse_filter = 2
 
 [node name="FeedbackLabel" type="Label" parent="InventoryShelf/Margin/VBox/HeaderRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.549, 0.427, 0.325, 1)
-theme_override_font_sizes/font_size = 11
-text = "Klik tanaman untuk memilihnya."
+theme_override_font_sizes/font_size = 10
+text = "Click a plant to select it."
 horizontal_alignment = 2
 clip_text = true
 
 [node name="TokensRow" type="HBoxContainer" parent="InventoryShelf/Margin/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 12
+size_flags_vertical = 3
+theme_override_constants/separation = 0
 alignment = 1
 
-[node name="PotsTokenBox" type="HBoxContainer" parent="InventoryShelf/Margin/VBox/TokensRow"]
+[node name="PotsCompartment" type="CenterContainer" parent="InventoryShelf/Margin/VBox/TokensRow"]
 layout_mode = 2
-theme_override_constants/separation = 8
+size_flags_horizontal = 3
 
-[node name="VSeparator" type="VSeparator" parent="InventoryShelf/Margin/VBox/TokensRow"]
+[node name="PotsTokenBox" type="HBoxContainer" parent="InventoryShelf/Margin/VBox/TokensRow/PotsCompartment"]
 layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 1
 
-[node name="SeedlingTokenBox" type="HBoxContainer" parent="InventoryShelf/Margin/VBox/TokensRow"]
+[node name="DividerSpacer" type="Control" parent="InventoryShelf/Margin/VBox/TokensRow"]
+custom_minimum_size = Vector2(40, 0)
 layout_mode = 2
+mouse_filter = 2
+
+[node name="SeedlingCompartment" type="CenterContainer" parent="InventoryShelf/Margin/VBox/TokensRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SeedlingTokenBox" type="HBoxContainer" parent="InventoryShelf/Margin/VBox/TokensRow/SeedlingCompartment"]
+layout_mode = 2
+alignment = 1

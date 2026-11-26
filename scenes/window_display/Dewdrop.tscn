@@ -9,7 +9,7 @@ offset_bottom = 44.0
 pivot_offset = Vector2(22, 22)
 focus_mode = 0
 mouse_default_cursor_shape = 2
-tooltip_text = "Klik untuk memanen Embun Pagi (+1 Dewdrop)"
+tooltip_text = "Click to harvest Morning Dew (+1 Dewdrop)"
 flat = true
 script = ExtResource("1_dewdrop")
 

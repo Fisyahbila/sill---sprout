@@ -85,19 +85,19 @@ func _build_shop_rows() -> void:
 		info_vbox.add_child(sub_lbl)
 		
 		var owned_lbl: Label = Label.new()
-		owned_lbl.custom_minimum_size = Vector2(125, 0)
+		owned_lbl.custom_minimum_size = Vector2(130, 0)
 		owned_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		owned_lbl.add_theme_font_size_override("font_size", 12)
 		hbox.add_child(owned_lbl)
 		
 		var buy_btn: Button = Button.new()
-		buy_btn.custom_minimum_size = Vector2(140, 38)
+		buy_btn.custom_minimum_size = Vector2(144, 36)
 		buy_btn.focus_mode = Control.FOCUS_NONE
 		if price <= 0:
-			buy_btn.text = "Gratis Awal"
+			buy_btn.text = "Free Starter"
 			buy_btn.disabled = true
 		else:
-			buy_btn.text = "Beli (%d Kelopak)" % price
+			buy_btn.text = "Buy (%d Petals)" % price
 			buy_btn.pressed.connect(func() -> void: _on_buy_pot_pressed(pot_id))
 		hbox.add_child(buy_btn)
 		
@@ -118,7 +118,7 @@ func _refresh_shop_ui() -> void:
 	if not is_node_ready():
 		return
 	
-	petals_balance_label.text = "Kelopak Jatuh Anda: %d" % GameState.petals
+	petals_balance_label.text = "Falling Petals: %d" % GameState.petals
 	
 	for pot_id: String in _row_widgets.keys():
 		var w: Dictionary = _row_widgets[pot_id]
@@ -128,14 +128,14 @@ func _refresh_shop_ui() -> void:
 		
 		var in_bag: int = int(GameState.owned_pots.get(pot_id, 0))
 		var in_sill: int = _count_pot_in_window_slots(pot_id)
-		owned_lbl.text = "Stok: %d (Terpasang: %d)" % [in_bag, in_sill]
+		owned_lbl.text = "Owned: %d (Placed: %d)" % [in_bag, in_sill]
 		
 		if price <= 0:
 			buy_btn.disabled = true
-			buy_btn.text = "Paket Awal (5x)"
+			buy_btn.text = "Starter Pack (5x)"
 		else:
 			buy_btn.disabled = (GameState.petals < price)
-			buy_btn.text = "Beli (%d Kelopak)" % price
+			buy_btn.text = "Buy (%d Petals)" % price
 
 func _on_buy_pot_pressed(pot_id: String) -> void:
 	var pot_data: Dictionary = GameDatabase.get_pot_data(pot_id)
