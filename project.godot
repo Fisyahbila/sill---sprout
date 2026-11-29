@@ -13,7 +13,7 @@ config_version=5
 config/name="Sill & Sprout"
 run/main_scene="res://scenes/main/Main.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
-config/icon="res://icon.svg"
+config/icon="\"D:\\Kuliah\\Semester 5\\Generative AI\\Sill & Sprout\\Art\\Icon App.jpg\""
 
 [autoload]
 
@@ -60,3 +60,4 @@ move_right={
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true

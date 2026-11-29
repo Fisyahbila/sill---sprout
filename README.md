@@ -169,9 +169,9 @@ res://
 * **Home Screen (`MainMenu.tscn` & `MainMenu.gd`):**
   * Menampilkan latar penuh `bg_home_screen.png` (`1280x720`), logo judul transparan `title_game.png` dengan animasi *floating* lembut, serta 2 tombol utama: **`START`** dan **`SETTINGS`**.
 * **Polish Tata Letak & Visual In-Game:**
-  * **Window 1 (`Puzzle2048` & `Tile`):** Menggunakan latar `bg_puzzle_desk.png`, panel sidebar kiri (`ui_panel_sidebar_puzzle.png`, `265x470 px`) tersusun tepat di bawah panel HUD kiri atas (`ui_panel_hud_topleft.png`, `265x175 px`) dalam satu kolom kiri yang sejajar dengan tinggi grid 5x5, tombol simetris (`184x35 px`) dengan ikon `20x20 px` (`Keep Aspect Centered`), dan kotak `Tile.tscn` menampilkan murni art sprite (`2`–`64` / `2`–`32`).
-  * **Window 2 (`WindowDisplay` & `PotSlot`):** Tanaman (`PlantArea`, `z_index = 2`, `rotation = 0.0`) bertumpu tepat di atas bibir (*rim*) pot secara lurus ke tengah dengan skala proporsional per tahap tumbuh (Stage 1, Stage 2, Full Bloom) dan sela-sela ranting/gagang yang telah dibersihkan dari sisa latar belakang putih tertutup; 5 `PotSlot` menapak pas di atas bidang kayu ambang jendela (`window_frame.png`); kartu cuaca **Rain Cloud** & **Full Sun** (`ui_card_weather.png`) otomatis muncul saat tanaman di dalam pot diklik/dipilih; serta rak inventori bawah (`ui_panel_shelf_bottom.png`, `660x118 px`) muncul saat tombol ikon **Inventory** di kanan atas diklik.
-  * **TopHUD & Translasi Bahasa Inggris:** Seluruh teks antarmuka in-game telah diterjemahkan ke Bahasa Inggris yang konsisten, sementara barisan kanan atas menampilkan 4 tombol ikon visual langsung (`icon_inventory.png`, `icon_shop.png`, `icon_catalog.png`, `icon_settings.png`) tanpa bingkai/kolom latar.
+  * **Window 1 (`Puzzle2048` & `Tile`):** Menggunakan latar `bg_puzzle_desk.png`, panel sidebar kiri (`ui_panel_sidebar_puzzle.png`, `265x470 px`) tersusun tepat di bawah panel HUD kiri atas (`ui_panel_hud_topleft.png`, `265x175 px`) dalam satu kolom kiri yang sejajar dengan tinggi grid 5x5, tombol simetris (`184x35 px`) dengan ikon `20x20 px` (`Keep Aspect Centered`), mendukung input keyboard (**WASD & Arrow Keys**) maupun gesture **Touch/Swipe** mobile (`SWIPE_MIN_DISTANCE = 40.0 px`), dan kotak `Tile.tscn` menampilkan murni art sprite (`2`–`64` / `2`–`32`).
+  * **Window 2 (`WindowDisplay` & `PotSlot`):** Tanaman (`PlantArea`, `z_index = 2`, `rotation = 0.0`) menempel pas di permukaan dalam/bibir atas (*rim*) pot (`POT_LAYOUT` & `SPECIES_SEATING_DEPTH`) dengan skala proporsional per tahap tumbuh (Stage 1, Stage 2, Full Bloom); 5 `PotSlot` menapak pas di atas bidang kayu ambang jendela (`window_frame.png`); *status pill* (`InfoTag`) dan kartu cuaca **Rain Cloud** & **Full Sun** (`ui_card_weather.png`) hanya tampil saat tanaman di dalam pot sedang diklik/dipilih; tanaman **Full Bloom** dapat dijual melalui tombol **`"Sell (+X)"`** untuk memperoleh Petals sesuai jumlah kuntum bunganya (`flower_count * petals_per_flower`) sambil tetap mempertahankan pot di ambang jendela; serta kartu pada rak bawah (`ui_panel_shelf_bottom.png`, `660x118 px`) tampil bersih hanya berisi ikon visual (`50x50 px`) + badge stok dengan `tooltip_text` dinamis.
+  * **TopHUD, Kompresi Aset Mobile, Export Build, & Trailer Otomatis:** Seluruh teks antarmuka in-game menggunakan Bahasa Inggris, 91 tekstur dioptimalkan dengan **Lossy WebP (`0.80`)** + VRAM compression (`import_etc2_astc=true`), BGM dikompresi ke format **Ogg Vorbis** (`bgm_day.ogg` & `bgm_night.ogg`), build Windows diekspor ke `builds/windows/SillAndSprout.exe` beserta preset Android `builds/mobile/SillAndSprout.apk`, dan video trailer `1280x720 @ 30fps` (`builds/SillAndSprout_Trailer.mp4`) dirakit otomatis via `scripts/build_trailer.py`.
 
 ---
 
@@ -527,4 +527,98 @@ Lakukan perbaikan visual dan tata letak pada Window 2 (WindowDisplay.tscn & PotS
 ### Prompt 28 (Step 751 — `2026-11-27T03:52:52+07:00`)
 ```text
 buat commit dan  tambahkan percakapan terbaru ke file readme
+```
+
+### Prompt 29 (Step 776 — `2026-11-28T23:31:33+07:00`)
+```text
+perbaikan: 1. HILANGKAN TEKS LABEL DI BAWAH KARTU RAK BAWAH (GAMBAR 1):
+- Pada rak bawah (Pots & Seedlings Rack), sembunyikan/hapus label teks di bawah ikon pada setiap kartu item (seperti "Classic Terracotta Pot", "Minimalist Cream Ceramic Pot", "Vintage Teacup Pot", dan "Ready Seedling") sehingga kartu hanya menampilkan ikon visual + badge jumlah stok di pojok kanan atas.
+- Pasang `tooltip_text` berisi nama item (dan stok/info singkat) pada tiap kartu agar pemain tetap bisa melihat namanya saat mengarahkan kursor mouse tanpa tulisan permanen di bawah ikon.
+
+2. PERBAIKI PENEMPELAN TANAMAN KE POT (GAMBAR 2 — TIDAK MELAYANG / LEBIH MENEMPEL):
+- Perbaiki posisi vertikal (Y), offset, alignment, dan skala sprite tanaman relatif terhadap sprite pot di PotSlot.tscn (termasuk pada spesies seperti African Violet di pot cangkir Vintage maupun pot lainnya):
+  - Turunkan/sesuaikan posisi Y sprite tanaman sedikit ke bawah agar bagian pangkal/dasar tanaman menyentuh dan menempel pas pada bibir/permukaan dalam atas pot (rim) secara lurus (rotasi 0 derajat) dan tidak terlihat melayang di atas bibir pot.
+  - Samakan proporsi skala antar-tanaman dan antar-pot agar terlihat menyatu secara alami di atas ambang jendela.
+
+3. VERIFIKASI:
+- Pastikan drag-and-drop Pot, Bibit Siap Pindah, Awan Hujan, dan Matahari Penuh, klik Embun/Kelopak, serta Auto-Save/Load tetap berjalan normal tanpa error atau warning.
+```
+
+### Prompt 30 (Step 807 — `2026-11-28T23:48:13+07:00`)
+```text
+Pada proyek Godot "Sill & Sprout" (viewport 1280x720), tambahkan mekanik menjual tanaman yang sudah Full Bloom untuk mendapatkan Petals sesuai jumlah bunganya, serta atur agar panel/pill info tanaman di atas pot hanya muncul saat tanaman tersebut sedang dipilih (selected), mirip perilaku kartu cuaca:
+
+1. DATA JUMLAH BUNGA & REWARD PETAL DI GameDatabase.gd:
+- Tambahkan data jumlah bunga/kuntum (flower_count) dan nilai petal per bunga (petals_per_flower) pada masing-masing dari 5 spesies tanaman (Cactus, Mini Moth Orchid, Lavender, Jasmine, African Violet).
+- Tambahkan helper function (misalnya get_bloom_flower_count(species_id: String) -> int dan get_bloom_sell_reward(species_id: String) -> int) agar total petal yang didapat otomatis terhitung dari jumlah bunga * harga per bunga.
+
+2. LOGIKA JUAL TANAMAN FULL BLOOM DI GameState.gd & SaveManager.gd:
+- Tambahkan fungsi/aksi (misalnya sell_bloomed_plant(slot_index: int) -> bool) yang hanya bisa dijalankan jika slot tersebut memiliki tanaman dengan status is_bloomed == true.
+- Saat terjual:
+  - Tambahkan jumlah Petals hasil perhitungan ke state petals di GameState dan pancarkan sinyal terkait (inventory_updated / catalog_updated).
+  - Hapus/kosongkan tanaman di slot tersebut (reset plant_species, water_given, sun_given, is_bloomed), tetapi pertahankan pot (pot_id) yang terpasang di slot tersebut agar pot tetap berada di ambang jendela.
+  - Panggil SaveManager.save_game() secara otomatis setelah penjualan berhasil.
+
+3. TAMPILAN PILL INFO HANYA SAAT TANAMAN DIPILIH & TOMBOL SELL (PotSlot.tscn / WindowDisplay.tscn):
+- Ubah perilaku pill info/status di atas setiap slot tanaman agar default-nya tersembunyi (visible = false) dan HANYA tampil (visible = true) ketika tanaman di slot tersebut sedang dalam status dipilih / aktif (selected), mirip seperti mekanik pemilihan pada kartu weather.
+- Saat tanaman di slot yang dipilih sudah mencapai Full Bloom (is_bloomed == true):
+  - Tampilkan tombol aksi "Sell (+X)" (dengan ikon petal dan nilai total petal sesuai jumlah bunga) di dalam/dekat pill info atau area aksi slot tersebut.
+  - Saat tombol "Sell (+X)" diklik, mainkan SFX yang sesuai (misalnya sfx_petal_chime / sfx_ui_click), tampilkan efek teks melayang singkat "+X" di atas slot, dan kembalikan slot menjadi pot kosong yang siap ditanami kembali.
+
+4. VERIFIKASI:
+- Pastikan klik/pemilihan tanaman, drag-and-drop Pot, Ready Seedling, Rain Cloud, dan Full Sun, siklus Day/Night, Dewdrops, Falling Petals, serta Auto-Save/Load tetap berfungsi normal tanpa error atau warning.
+```
+
+### Prompt 31 (Step 830 — `2026-11-29T00:02:08+07:00`)
+```text
+Kerjakan tahap final build untuk proyek Godot 4 "Sill & Sprout" secara ringkas dan langsung eksekusi:
+
+1. INPUT SWIPE MOBILE (PAPAN 2048):
+- Pada Puzzle2048.tscn / script papan 2048, pertahankan input keyboard (Arrow Keys & WASD) untuk PC, lalu tambahkan deteksi gesture sentuh/swipe layar (InputEventScreenTouch & InputEventScreenDrag dengan threshold jarak minimal ~40px) untuk menggerakkan tile ke atas, bawah, kiri, dan kanan di layar sentuh mobile.
+- Pastikan klik/tap langsung pada kartu cuaca, Dewdrop, Falling Petal, dan tombol UI tetap responsif di layar sentuh.
+
+2. KOMPRESI ASET UNTUK MOBILE (AGAR RINGAN & HEMAT RAM):
+- Optimalkan ukuran dan pengaturan import tekstur di res://assets/art/ (aktifkan VRAM compression / Lossy WebP quality ~0.80 untuk sprite besar & environment agar ukuran build mobile jauh lebih ringan tanpa merusak gaya watercolor) serta pastikan audio BGM memakai format .ogg terkompresi.
+- Atur konfigurasi mobile di project.godot (orientasi landscape 1280x720 dengan stretch mode `canvas_items` dan aspect `keep`, serta `emulate_touch_from_mouse` hanya aktif saat testing jika perlu).
+
+3. EXPORT BUILD WINDOWS (.EXE) & MOBILE (.APK):
+- Buat folder output `builds/windows/` dan `builds/mobile/` di dalam root proyek.
+- Konfigurasikan export_presets.cfg untuk:
+  a. Windows Desktop -> export ke `builds/windows/SillAndSprout.exe` (embed PCK).
+  b. Android -> export ke `builds/mobile/SillAndSprout.apk` (jika Android SDK/export template tersedia di sistem; jika SDK Android belum terpasang di mesin ini, tetap siapkan preset Android yang valid dan laporkan path export-nya).
+- Jalankan proses export via Godot CLI dan verifikasi hasilnya tanpa error.
+```
+
+### Prompt 32 (Step 889 — `2026-11-30T03:51:36+07:00`)
+```text
+Buatkan skrip Python (menggunakan ffmpeg atau moviepy) dan jalankan langsung dari CLI untuk merakit video trailer game "Sill & Sprout" dari seluruh klip video yang ada di folder:
+`D:\Kuliah\Semester 5\Generative AI\Sill & Sprout\Trailer Clips`
+
+Ketentuan perakitan trailer:
+1. SCAN & URUTKAN KLIP:
+- Ambil semua file video di `D:\Kuliah\Semester 5\Generative AI\Sill & Sprout\Trailer Clips` dan urutkan secara rapi berdasarkan nama file (misalnya clip1, clip2, dst. atau urutan alfabetis/numerik yang wajar).
+- Normalisasi resolusi dan frame rate seluruh klip ke `1280x720` (16:9, pad/scale dengan rapi jika ada sedikit perbedaan ukuran) dan `30 fps`, serta buang audio asli mentah dari rekaman layar agar tidak bertabrakan dengan BGM game.
+
+2. TRANSISI & DURASI:
+- Gabungkan klip-klip tersebut secara berurutan dengan transisi fade/crossfade yang halus (~0.5 detik) sehingga total durasi trailer terasa pas, mengalir, dan tidak bertele-tele.
+- Jika ada bagian awal/akhir klip yang diam atau canggung, rapikan/trim sedikit agar langsung menampilkan aksi gameplay yang menarik.
+
+3. OVERLAY TEKS COZY (OPSIONAL / RINGKAS):
+- Tambahkan title card pembuka singkat di awal ("Sill & Sprout" / "Cozy Lo-Fi Plant Puzzle") dan penutup singkat di akhir dengan gaya font/warna pastel hangat yang selaras dengan nuansa cozy game (tanpa menutupi area gameplay utama).
+
+4. MUSIK LATAR (BGM):
+- Gunakan audio BGM dari proyek (`res://assets/audio/bgm/bgm_day.ogg` atau `res://assets/audio/bgm/bgm_night.ogg`—cek lokasi file `.ogg` yang tersedia di proyek), loop jika diperlukan, atur volume yang nyaman, serta beri `fade-in` halus di awal dan `fade-out` lembut di akhir video.
+
+5. OUTPUT FINAL:
+- Simpan hasil akhir ke `D:\Kuliah\Semester 5\Generative AI\Sill & Sprout\Trailer Clips\SillAndSprout_Trailer.mp4` (atau juga salin ke `builds/SillAndSprout_Trailer.mp4` jika folder `builds/` ada), lalu verifikasi bahwa file `.mp4` berhasil dibuat, dapat diputar, dan sertakan ringkasan durasi serta daftar klip yang digabungkan.
+```
+
+### Prompt 33 (Step 919 — `2026-11-30T05:04:08+07:00`)
+```text
+catat dan masukkan percakapan terbaru ke readme lalu lakukan commit github
+```
+
+### Prompt 34 (Step 931 — `2026-11-30T05:41:49+07:00`)
+```text
+lanjutkan
 ```

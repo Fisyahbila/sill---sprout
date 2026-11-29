@@ -119,13 +119,12 @@ func _ready() -> void:
 		_badge_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		_badge_panel.add_child(_badge_label)
 	else:
-		# Kartu item di dalam kompartemen rak bawah (tinggi 68px agar masuk bersih di dalam bingkai rak)
+		# Kartu item di dalam kompartemen rak bawah: hanya menampilkan ikon visual di tengah + badge stok di pojok kanan atas
 		add_theme_stylebox_override("panel", COZY.make_box(Color(COZY.PANEL_BG, 0.94), COZY.BORDER, 1, 8, 3.0))
 		
-		var pad_h: float = 5.0
-		var inner_w: float = token_size.x - (pad_h * 2.0)
-		var swatch_size: Vector2 = Vector2(36, 32)
-		var swatch_pos: Vector2 = Vector2((token_size.x - swatch_size.x) * 0.5, 4.0)
+		var icon_w: float = minf(50.0, token_size.x - 10.0)
+		var swatch_size: Vector2 = Vector2(icon_w, 50.0)
+		var swatch_pos: Vector2 = Vector2((token_size.x - swatch_size.x) * 0.5, (token_size.y - swatch_size.y) * 0.5)
 		
 		_swatch_rect = ColorRect.new()
 		_swatch_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -141,12 +140,8 @@ func _ready() -> void:
 		_icon_rect.position = swatch_pos
 		_content.add_child(_icon_rect)
 		
-		# Label nama item dengan autowrap (2 baris) & margin kiri-kanan agar tidak terpotong
 		_title_label = _make_label(10, COZY.TEXT, true)
-		_title_label.position = Vector2(pad_h, 37.0)
-		_title_label.size = Vector2(inner_w, 29.0)
-		_title_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		_title_label.add_theme_constant_override("line_spacing", -3)
+		_title_label.visible = false
 		_content.add_child(_title_label)
 		
 		_subtitle_label = _make_label(9, COZY.TEXT_MUTED, false)
@@ -208,12 +203,11 @@ func set_card_width(new_width: float) -> void:
 	if not is_node_ready():
 		return
 	_content.size = token_size
-	var pad_h: float = 5.0
-	var inner_w: float = token_size.x - (pad_h * 2.0)
-	_swatch_rect.position.x = (token_size.x - _swatch_rect.size.x) * 0.5
+	var icon_w: float = minf(50.0, token_size.x - 10.0)
+	_swatch_rect.size.x = icon_w
+	_swatch_rect.position.x = (token_size.x - icon_w) * 0.5
+	_icon_rect.size.x = icon_w
 	_icon_rect.position.x = _swatch_rect.position.x
-	_title_label.position.x = pad_h
-	_title_label.size.x = inner_w
 	_badge_panel.position.x = token_size.x - 27.0
 
 func set_count(new_count: int) -> void:
@@ -235,6 +229,12 @@ func _refresh_visual() -> void:
 	_title_label.text = item_title
 	_subtitle_label.text = item_subtitle
 	_badge_label.text = str(item_count)
+	
+	if not floating_style and not item_title.is_empty():
+		if drag_type == "pot":
+			tooltip_text = "%s (Stock: %d)\nDrag to an empty slot on the windowsill" % [item_title, item_count]
+		elif drag_type == "seedling":
+			tooltip_text = "%s (Stock: %d)\nDrag to an empty pot on the windowsill" % [item_title, item_count]
 	
 	if item_count > 0:
 		_icon_rect.modulate = Color(1, 1, 1, 1)

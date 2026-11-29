@@ -612,24 +612,42 @@ def run_pipeline() -> int:
             report_fallback.append(f"ui/{out_name}")
 
     # 6. AUDIO (BGM & SFX)
-    # Catatan: Di folder sumber, bgm_day.ogg.wav dan bgm_night.ogg.wav memiliki header RIFF WAVE.
-    # Kita salin ke .wav (agar AudioStreamWAV Godot mengimpornya secara akurat) sekaligus menyediakan file di folder bgm/.
     bgm_specs = [
         ("bgm_day", ["bgm/bgm_day.ogg.wav", "bgm/bgm_day.ogg", "bgm/bgm_day.wav"]),
         ("bgm_night", ["bgm/bgm_night.ogg.wav", "bgm/bgm_night.ogg", "bgm/bgm_night.wav"]),
     ]
+    ffmpeg_candidates = [
+        r"C:\Program Files\Synfig\bin\ffmpeg.exe",
+        r"C:\Program Files\Krita (x64)\bin\ffmpeg.exe",
+    ]
+    ffmpeg_bin = next((p for p in ffmpeg_candidates if os.path.isfile(p)), shutil.which("ffmpeg"))
     for base_name, candidates in bgm_specs:
         src = find_source_file(SOURCE_AUDIO_DIR, candidates)
         if src:
             try:
                 with open(src, "rb") as fp:
                     hdr = fp.read(4)
-                dest_wav = os.path.join(ASSETS_ROOT, "audio", "bgm", f"{base_name}.wav")
                 dest_ogg = os.path.join(ASSETS_ROOT, "audio", "bgm", f"{base_name}.ogg")
-                shutil.copyfile(src, dest_wav)
+                dest_wav = os.path.join(ASSETS_ROOT, "audio", "bgm", f"{base_name}.wav")
                 if hdr == b"OggS":
                     shutil.copyfile(src, dest_ogg)
-                report_success.append(f"audio/bgm/{base_name}.wav <- {os.path.basename(src)}")
+                    report_success.append(f"audio/bgm/{base_name}.ogg <- {os.path.basename(src)}")
+                elif ffmpeg_bin:
+                    import subprocess
+                    subprocess.run(
+                        [ffmpeg_bin, "-y", "-i", src, "-c:a", "libvorbis", "-q:a", "4", dest_ogg],
+                        check=True,
+                        stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL,
+                    )
+                    if os.path.isfile(dest_wav):
+                        os.remove(dest_wav)
+                    if os.path.isfile(dest_wav + ".import"):
+                        os.remove(dest_wav + ".import")
+                    report_success.append(f"audio/bgm/{base_name}.ogg (compressed Ogg Vorbis)")
+                else:
+                    shutil.copyfile(src, dest_wav)
+                    report_success.append(f"audio/bgm/{base_name}.wav <- {os.path.basename(src)}")
             except Exception as exc:
                 report_errors.append(f"audio/bgm/{base_name}: {exc}")
         else:

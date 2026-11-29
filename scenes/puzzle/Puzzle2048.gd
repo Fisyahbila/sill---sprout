@@ -15,6 +15,7 @@ const MODE_NURSERY: String = "nursery"
 const MODE_WEATHER: String = "weather"
 const HARVEST_LEVEL_NURSERY: int = 64
 const HARVEST_LEVEL_WEATHER: int = 32
+const SWIPE_MIN_DISTANCE: float = 40.0
 
 @onready var desk_bg_tex: TextureRect = $DeskBgTex
 @onready var left_column_panel: PanelContainer = $MainLayout/LeftColumn
@@ -42,6 +43,10 @@ const HARVEST_LEVEL_WEATHER: int = 32
 var current_mode: String = MODE_NURSERY
 var is_animating: bool = false
 var visual_tiles: Array = [] # 2D Array [r][c] menyimpan referensi Node Tile
+var _touch_active: bool = false
+var _touch_index: int = -1
+var _touch_start_pos: Vector2 = Vector2.ZERO
+var _swipe_triggered: bool = false
 
 func _ready() -> void:
 	board_frame.add_theme_stylebox_override("panel", COZY.make_box(COZY.PANEL_BG, COZY.BORDER, 3, 14, 0.0))
@@ -123,26 +128,71 @@ func _input(event: InputEvent) -> void:
 	
 	if event is InputEventKey:
 		var key_event: InputEventKey = event as InputEventKey
-		# Blokir tombol Arrow agar tidak memicu fokus/efek apa pun di Window 1
-		if key_event.keycode in [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]:
-			get_viewport().set_input_as_handled()
-			return
-		
 		if is_animating or not key_event.pressed or key_event.echo:
+			if key_event.keycode in [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]:
+				get_viewport().set_input_as_handled()
 			return
 		
-		if key_event.keycode == KEY_W or key_event.physical_keycode == KEY_W:
+		if key_event.keycode in [KEY_W, KEY_UP] or key_event.physical_keycode in [KEY_W, KEY_UP]:
 			_attempt_move(Vector2i(0, -1))
 			get_viewport().set_input_as_handled()
-		elif key_event.keycode == KEY_S or key_event.physical_keycode == KEY_S:
+		elif key_event.keycode in [KEY_S, KEY_DOWN] or key_event.physical_keycode in [KEY_S, KEY_DOWN]:
 			_attempt_move(Vector2i(0, 1))
 			get_viewport().set_input_as_handled()
-		elif key_event.keycode == KEY_A or key_event.physical_keycode == KEY_A:
+		elif key_event.keycode in [KEY_A, KEY_LEFT] or key_event.physical_keycode in [KEY_A, KEY_LEFT]:
 			_attempt_move(Vector2i(-1, 0))
 			get_viewport().set_input_as_handled()
-		elif key_event.keycode == KEY_D or key_event.physical_keycode == KEY_D:
+		elif key_event.keycode in [KEY_D, KEY_RIGHT] or key_event.physical_keycode in [KEY_D, KEY_RIGHT]:
 			_attempt_move(Vector2i(1, 0))
 			get_viewport().set_input_as_handled()
+	
+	elif event is InputEventScreenTouch:
+		var touch_event: InputEventScreenTouch = event as InputEventScreenTouch
+		if touch_event.pressed:
+			if _is_point_on_interactive_ui(touch_event.position):
+				return
+			_touch_active = true
+			_touch_index = touch_event.index
+			_touch_start_pos = touch_event.position
+			_swipe_triggered = false
+		elif _touch_active and touch_event.index == _touch_index:
+			if not _swipe_triggered and not is_animating:
+				var delta: Vector2 = touch_event.position - _touch_start_pos
+				if delta.length() >= SWIPE_MIN_DISTANCE:
+					_trigger_swipe_from_delta(delta)
+					get_viewport().set_input_as_handled()
+			_touch_active = false
+			_touch_index = -1
+			_swipe_triggered = false
+	
+	elif event is InputEventScreenDrag:
+		var drag_event: InputEventScreenDrag = event as InputEventScreenDrag
+		if _touch_active and not _swipe_triggered and drag_event.index == _touch_index:
+			if is_animating:
+				return
+			var delta: Vector2 = drag_event.position - _touch_start_pos
+			if delta.length() >= SWIPE_MIN_DISTANCE:
+				_swipe_triggered = true
+				_trigger_swipe_from_delta(delta)
+				get_viewport().set_input_as_handled()
+
+func _trigger_swipe_from_delta(delta: Vector2) -> void:
+	if absf(delta.x) > absf(delta.y):
+		_attempt_move(Vector2i(1, 0) if delta.x > 0.0 else Vector2i(-1, 0))
+	else:
+		_attempt_move(Vector2i(0, 1) if delta.y > 0.0 else Vector2i(0, -1))
+
+func _is_point_on_interactive_ui(screen_pos: Vector2) -> bool:
+	for ctrl: Control in [mode_a_button, mode_b_button, dewdrop_button]:
+		if ctrl != null and ctrl.is_visible_in_tree() and ctrl.get_global_rect().has_point(screen_pos):
+			return true
+	var hud_root: Node = get_tree().root.find_child("HUDRoot", true, false)
+	if hud_root != null:
+		for sub_name: String in ["SwitchScreenButton", "InventoryButton", "ShopButton", "CatalogButton", "SettingsButton"]:
+			var btn: Control = hud_root.find_child(sub_name, true, false) as Control
+			if btn != null and btn.is_visible_in_tree() and btn.get_global_rect().has_point(screen_pos):
+				return true
+	return false
 
 func _init_visual_grid_array() -> void:
 	visual_tiles.clear()

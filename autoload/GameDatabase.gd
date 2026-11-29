@@ -17,6 +17,8 @@ const PLANTS: Dictionary = {
 		"name": "Cactus",
 		"water_needed": 1,
 		"sun_needed": 3,
+		"flower_count": 1,
+		"petals_per_flower": 6,
 		"description": "Drought-hardy, loves bright sunlight",
 		"color": Color(0.45, 0.72, 0.42),
 		"textures": {
@@ -30,6 +32,8 @@ const PLANTS: Dictionary = {
 		"name": "Mini Moth Orchid",
 		"water_needed": 3,
 		"sun_needed": 1,
+		"flower_count": 5,
+		"petals_per_flower": 2,
 		"description": "Loves humidity and gentle shade",
 		"color": Color(0.88, 0.68, 0.86),
 		"textures": {
@@ -43,6 +47,8 @@ const PLANTS: Dictionary = {
 		"name": "Lavender",
 		"water_needed": 2,
 		"sun_needed": 2,
+		"flower_count": 5,
+		"petals_per_flower": 2,
 		"description": "Balanced water and sunlight needs",
 		"color": Color(0.64, 0.55, 0.84),
 		"textures": {
@@ -56,6 +62,8 @@ const PLANTS: Dictionary = {
 		"name": "Jasmine",
 		"water_needed": 2,
 		"sun_needed": 3,
+		"flower_count": 16,
+		"petals_per_flower": 1,
 		"description": "Needs extra sunlight to bloom",
 		"color": Color(0.95, 0.94, 0.82),
 		"textures": {
@@ -69,6 +77,8 @@ const PLANTS: Dictionary = {
 		"name": "African Violet",
 		"water_needed": 3,
 		"sun_needed": 2,
+		"flower_count": 9,
+		"petals_per_flower": 2,
 		"description": "Thrives with extra moisture",
 		"color": Color(0.55, 0.42, 0.78),
 		"textures": {
@@ -264,6 +274,16 @@ var _texture_cache: Dictionary = {}
 
 func get_plant_data(species_id: String) -> Dictionary:
 	return PLANTS.get(species_id, {})
+
+func get_bloom_flower_count(species_id: String) -> int:
+	var p_data: Dictionary = get_plant_data(species_id)
+	return maxi(1, int(p_data.get("flower_count", 1)))
+
+func get_bloom_sell_reward(species_id: String) -> int:
+	var p_data: Dictionary = get_plant_data(species_id)
+	var flowers: int = maxi(1, int(p_data.get("flower_count", 1)))
+	var per_flower: int = maxi(1, int(p_data.get("petals_per_flower", 1)))
+	return flowers * per_flower
 
 func get_pot_data(pot_id: String) -> Dictionary:
 	return POTS.get(pot_id, {})

@@ -22,7 +22,7 @@ const PETAL_CHECK_INTERVAL_MAX: float = 55.0
 const PLANT_DEWDROP_SPAWN_CHANCE: float = 0.50
 const DEWDROP_EXPIRE_PROGRESS: float = 0.50
 
-const RACK_TOKEN_SIZE: Vector2 = Vector2(124, 68)
+const RACK_TOKEN_SIZE: Vector2 = Vector2(72, 66)
 const CARE_TOKEN_SIZE: Vector2 = Vector2(136, 156)
 
 @onready var sky_fallback_rect: ColorRect = $SkyFallbackRect
@@ -203,10 +203,8 @@ func _on_inventory_updated() -> void:
 			visible_pot_ids.append(pot_id)
 	
 	# Sesuaikan lebar kartu pot secara dinamis di dalam kompartemen kiri (lebar area ~270px)
-	var pot_card_w: float = 116.0
-	if visible_pot_ids.size() == 3:
-		pot_card_w = 84.0
-	elif visible_pot_ids.size() == 4:
+	var pot_card_w: float = 72.0
+	if visible_pot_ids.size() == 4:
 		pot_card_w = 63.0
 	elif visible_pot_ids.size() >= 5:
 		pot_card_w = 50.0

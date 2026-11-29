@@ -2,5 +2,7 @@
 .godot/
 /android/
 /build/
+/builds/windows/*.exe
+/builds/mobile/*.apk
 __pycache__/
 *.pyc

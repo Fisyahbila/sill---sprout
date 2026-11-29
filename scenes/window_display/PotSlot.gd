@@ -14,9 +14,34 @@ signal slot_selected(index: int)
 const COZY := preload("res://scripts/CozyTheme.gd")
 const DEWDROP_SCENE: PackedScene = preload("res://scenes/window_display/Dewdrop.tscn")
 const PETAL_SCENE: PackedScene = preload("res://scenes/window_display/FallingPetal.tscn")
-const PLANT_AREA_SIZE: Vector2 = Vector2(96, 96)
-const PLANT_BASE_POS_DEFAULT: Vector2 = Vector2(9.0, 60.0)
-const PLANT_BASE_POS_TEACUP: Vector2 = Vector2(5.0, 71.0)
+const PLANT_AREA_SIZE: Vector2 = Vector2(94, 94)
+const PLANT_TEX_BOTTOM_RATIO: float = 496.0 / 512.0
+
+const POT_LAYOUT: Dictionary = {
+	"terracotta": {"pos": Vector2(13.0, 140.0), "size": Vector2(88.0, 76.0), "cx": 57.0, "rim_y": 158.5},
+	"ceramic_white": {"pos": Vector2(13.0, 140.0), "size": Vector2(88.0, 76.0), "cx": 57.0, "rim_y": 158.2},
+	"vintage_teacup": {"pos": Vector2(7.0, 132.0), "size": Vector2(102.0, 84.0), "cx": 50.0, "rim_y": 172.5},
+	"rattan_knit": {"pos": Vector2(13.0, 140.0), "size": Vector2(88.0, 76.0), "cx": 57.0, "rim_y": 160.5},
+	"pastel_cat": {"pos": Vector2(13.0, 140.0), "size": Vector2(88.0, 76.0), "cx": 57.0, "rim_y": 160.5},
+}
+
+const SPECIES_SEATING_DEPTH: Dictionary = {
+	"violet_seedling": 0.5,
+	"violet_growing": 5.5,
+	"violet_bloomed": 5.5,
+	"cactus_seedling": 1.0,
+	"cactus_growing": 1.5,
+	"cactus_bloomed": 1.5,
+	"orchid_seedling": 0.0,
+	"orchid_growing": 0.0,
+	"orchid_bloomed": 0.0,
+	"lavender_seedling": 0.5,
+	"lavender_growing": 1.5,
+	"lavender_bloomed": 2.0,
+	"jasmine_seedling": 0.5,
+	"jasmine_growing": 0.5,
+	"jasmine_bloomed": 2.5,
+}
 
 @export var slot_index: int = 0
 
@@ -38,6 +63,8 @@ const PLANT_BASE_POS_TEACUP: Vector2 = Vector2(5.0, 71.0)
 @onready var dewdrop_anchor: Control = $DewdropAnchor
 @onready var petal_anchor: Control = $PetalAnchor
 @onready var remove_pot_button: Button = $RemovePotButton
+@onready var sell_button: Button = $SellButton
+@onready var sell_icon_rect: TextureRect = $SellButton/IconRect
 
 var active_dewdrop: Node = null
 var active_petal: Node = null
@@ -54,6 +81,29 @@ func _ready() -> void:
 	remove_pot_button.add_theme_stylebox_override("pressed", x_normal)
 	remove_pot_button.focus_mode = Control.FOCUS_NONE
 	remove_pot_button.pressed.connect(_on_remove_pot_pressed)
+	
+	var sell_normal: StyleBoxFlat = COZY.make_box(Color("#F6DCE2"), Color("#8C5866"), 1, 8, 3.0)
+	sell_normal.content_margin_left = 22.0
+	sell_normal.content_margin_right = 6.0
+	var sell_hover: StyleBoxFlat = COZY.make_box(Color("#FCEBF0"), Color("#6E3F4C"), 1, 8, 3.0)
+	sell_hover.content_margin_left = 22.0
+	sell_hover.content_margin_right = 6.0
+	var sell_pressed: StyleBoxFlat = COZY.make_box(Color("#E8C4CD"), Color("#6E3F4C"), 1, 8, 3.0)
+	sell_pressed.content_margin_left = 22.0
+	sell_pressed.content_margin_right = 6.0
+	sell_button.add_theme_stylebox_override("normal", sell_normal)
+	sell_button.add_theme_stylebox_override("hover", sell_hover)
+	sell_button.add_theme_stylebox_override("pressed", sell_pressed)
+	sell_button.add_theme_stylebox_override("hover_pressed", sell_pressed)
+	for col_name: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		sell_button.add_theme_color_override(col_name, Color("#4A2630"))
+	sell_button.focus_mode = Control.FOCUS_NONE
+	sell_button.pressed.connect(_on_sell_button_pressed)
+	var petal_tex: Texture2D = GameDatabase.get_ui_texture("petal")
+	if petal_tex != null:
+		sell_icon_rect.texture = petal_tex
+		sell_icon_rect.visible = true
+	
 	set_selected(false)
 	refresh_from_state()
 
@@ -67,7 +117,7 @@ func _gui_input(event: InputEvent) -> void:
 func set_selected(value: bool) -> void:
 	is_selected = value
 	if is_node_ready():
-		select_frame.visible = value and has_healthy_plant()
+		refresh_from_state()
 
 func get_slot_state() -> Dictionary:
 	if slot_index >= 0 and slot_index < GameState.window_slots.size():
@@ -103,13 +153,16 @@ func refresh_from_state() -> void:
 	var sun_given: int = int(st.get("sun_given", 0))
 	var is_bloomed: bool = bool(st.get("is_bloomed", false))
 	
-	select_frame.visible = is_selected and not species_id.is_empty()
+	var has_plant: bool = not species_id.is_empty()
+	var show_selected_ui: bool = is_selected and has_plant
+	select_frame.visible = show_selected_ui
 	
 	if pot_id.is_empty():
 		pot_area.visible = false
 		plant_area.visible = false
 		info_tag.visible = false
 		remove_pot_button.visible = false
+		sell_button.visible = false
 		drop_hint.visible = true
 		empty_pot_hint.visible = true
 		_last_stage_key = ""
@@ -119,13 +172,15 @@ func refresh_from_state() -> void:
 	drop_hint.visible = false
 	empty_pot_hint.visible = false
 	pot_area.visible = true
-	remove_pot_button.visible = true
-	info_tag.visible = true
 	
 	var pot_data: Dictionary = GameDatabase.get_pot_data(pot_id)
 	var pot_color: Color = pot_data.get("color", Color(0.78, 0.45, 0.33))
 	var pot_name: String = str(pot_data.get("name", pot_id))
 	var pot_tex: Texture2D = GameDatabase.get_pot_texture(pot_id)
+	
+	var pot_cfg: Dictionary = POT_LAYOUT.get(pot_id, POT_LAYOUT["terracotta"])
+	pot_area.position = pot_cfg["pos"]
+	pot_area.size = pot_cfg["size"]
 	
 	if pot_tex != null:
 		pot_sprite.texture = pot_tex
@@ -143,17 +198,29 @@ func refresh_from_state() -> void:
 	
 	if species_id.is_empty():
 		plant_area.visible = false
+		info_tag.visible = false
+		sell_button.visible = false
+		remove_pot_button.visible = true
+		remove_pot_button.position = Vector2(90.0, 122.0)
 		_last_stage_key = ""
-		species_name_label.text = "Ready to Plant"
-		requirement_label.text = "Drag seedling here"
 		tooltip_text = "%s — drag a Ready Seedling to this pot" % pot_name
 		return
+	
+	info_tag.visible = show_selected_ui
+	remove_pot_button.visible = show_selected_ui
+	sell_button.visible = show_selected_ui and is_bloomed
+	if show_selected_ui and is_bloomed:
+		info_tag.position = Vector2(0.0, -8.0)
+		remove_pot_button.position = Vector2(93.0, -5.0)
+		sell_button.position = Vector2(7.0, 33.0)
+	else:
+		info_tag.position = Vector2(0.0, 2.0)
+		remove_pot_button.position = Vector2(93.0, 5.0)
 	
 	plant_area.visible = true
 	plant_area.rotation = 0.0
 	plant_area.size = PLANT_AREA_SIZE
 	plant_area.pivot_offset = Vector2(PLANT_AREA_SIZE.x * 0.5, PLANT_AREA_SIZE.y)
-	plant_area.position = PLANT_BASE_POS_TEACUP if pot_id == "vintage_teacup" else PLANT_BASE_POS_DEFAULT
 	
 	var plant_data: Dictionary = GameDatabase.get_plant_data(species_id)
 	var plant_name: String = str(plant_data.get("name", species_id))
@@ -175,6 +242,12 @@ func refresh_from_state() -> void:
 		stage_key = "growing"
 		body_size = Vector2(38, 50)
 		body_color = Color(0.42, 0.72, 0.45)
+	
+	var seating_depth: float = float(SPECIES_SEATING_DEPTH.get("%s_%s" % [species_id, stage_key], 1.5))
+	var target_bottom_y: float = float(pot_cfg["rim_y"]) + seating_depth
+	var plant_top_y: float = roundf(target_bottom_y - (PLANT_TEX_BOTTOM_RATIO * PLANT_AREA_SIZE.y))
+	var plant_left_x: float = roundf(float(pot_cfg["cx"]) - (PLANT_AREA_SIZE.x * 0.5))
+	plant_area.position = Vector2(plant_left_x, plant_top_y)
 	
 	var plant_tex: Texture2D = GameDatabase.get_plant_stage_texture(species_id, stage_key)
 	if plant_tex != null:
@@ -199,10 +272,15 @@ func refresh_from_state() -> void:
 	
 	species_name_label.text = plant_name
 	if is_bloomed:
-		requirement_label.text = "Full Bloom"
+		var flower_cnt: int = GameDatabase.get_bloom_flower_count(species_id)
+		var sell_reward: int = GameDatabase.get_bloom_sell_reward(species_id)
+		var flower_word: String = "Flower" if flower_cnt == 1 else "Flowers"
+		requirement_label.text = "Full Bloom · %d %s" % [flower_cnt, flower_word]
+		sell_button.text = "Sell (+%d)" % sell_reward
+		sell_button.tooltip_text = "Sell %s (%d %s) for +%d Petals" % [plant_name, flower_cnt, flower_word, sell_reward]
 	else:
 		requirement_label.text = "Water %d/%d · Sun %d/%d" % [water_given, water_needed, sun_given, sun_needed]
-	tooltip_text = "%s (%s) in %s\nClick to select as care target" % [plant_name, stage_name, pot_name]
+	tooltip_text = "%s (%s) in %s\nClick to select" % [plant_name, stage_name, pot_name]
 
 func can_accept_care(care_type: String) -> bool:
 	return _can_drop_data(Vector2.ZERO, {"drag_type": care_type})
@@ -330,6 +408,49 @@ func _on_remove_pot_pressed() -> void:
 	GameState.inventory_updated.emit()
 	GameState.window_slots_updated.emit()
 	SaveManager.save_game()
+
+func _on_sell_button_pressed() -> void:
+	var st: Dictionary = get_slot_state()
+	var species_id: String = str(st.get("plant_species", ""))
+	if species_id.is_empty() or not bool(st.get("is_bloomed", false)):
+		return
+	
+	var reward: int = GameDatabase.get_bloom_sell_reward(species_id)
+	if not GameState.sell_bloomed_plant(slot_index):
+		return
+	
+	if is_instance_valid(active_dewdrop):
+		active_dewdrop.queue_free()
+		active_dewdrop = null
+	if is_instance_valid(active_petal):
+		active_petal.queue_free()
+		active_petal = null
+	
+	is_selected = false
+	_last_stage_key = ""
+	AudioManager.play_sfx("petal_chime")
+	_spawn_floating_sell_text(reward)
+	_play_slot_pulse()
+	refresh_from_state()
+
+func _spawn_floating_sell_text(reward: int) -> void:
+	var float_lbl: Label = Label.new()
+	float_lbl.z_index = 10
+	float_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	float_lbl.text = "+%d Petals" % reward
+	float_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	float_lbl.size = Vector2(114.0, 24.0)
+	float_lbl.position = Vector2(0.0, 52.0)
+	float_lbl.add_theme_font_size_override("font_size", 14)
+	float_lbl.add_theme_color_override("font_color", Color("#9E3B52"))
+	float_lbl.add_theme_color_override("font_outline_color", Color("#FAF3E6"))
+	float_lbl.add_theme_constant_override("outline_size", 4)
+	add_child(float_lbl)
+	
+	var tw: Tween = create_tween().set_parallel(true)
+	tw.tween_property(float_lbl, "position:y", 16.0, 0.85).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(float_lbl, "modulate:a", 0.0, 0.85).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.chain().tween_callback(float_lbl.queue_free)
 
 func spawn_leaf_dewdrop() -> void:
 	if not has_healthy_plant():

@@ -126,6 +126,31 @@ func unlock_pot(pot_id: String) -> void:
 		catalog_updated.emit()
 		check_milestone()
 
+func sell_bloomed_plant(slot_index: int) -> bool:
+	if slot_index < 0 or slot_index >= window_slots.size():
+		return false
+	var st: Dictionary = window_slots[slot_index]
+	var species_id: String = str(st.get("plant_species", ""))
+	var is_bloomed: bool = bool(st.get("is_bloomed", false))
+	if species_id.is_empty() or not is_bloomed:
+		return false
+	
+	var reward: int = GameDatabase.get_bloom_sell_reward(species_id)
+	petals += reward
+	unlock_plant(species_id)
+	
+	st["plant_species"] = ""
+	st["water_given"] = 0
+	st["sun_given"] = 0
+	st["is_bloomed"] = false
+	window_slots[slot_index] = st
+	
+	inventory_updated.emit()
+	window_slots_updated.emit()
+	catalog_updated.emit()
+	SaveManager.save_game()
+	return true
+
 func check_milestone() -> void:
 	if milestone_shown:
 		return
